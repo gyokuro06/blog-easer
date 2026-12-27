@@ -13,15 +13,15 @@
       <main class="workspace">
         <header class="page-head">
           <div>
-            <p class="eyebrow">一覧</p>
-            <h1>メモと記事</h1>
+            <p class="eyebrow" id="pageEyebrow">一覧</p>
+            <h1 id="pageTitle">メモと記事</h1>
           </div>
           <div class="actions tight">
             <a class="button" href="/memos">メモを書く</a>
             <a class="button primary" href="/articles">記事を書く</a>
           </div>
         </header>
-        <section class="split-list">
+        <section class="split-list" id="lists">
           <section class="panel">
             <h2>メモ</h2>
             <ul id="memoList" class="plain-list"></ul>
@@ -30,6 +30,17 @@
             <h2>記事</h2>
             <ul id="articleList" class="plain-list"></ul>
           </section>
+        </section>
+        <section class="panel memo-detail" id="memoDetail" hidden>
+          <div class="page-head">
+            <a class="button" href="/">一覧へ戻る</a>
+            <a class="button" id="editMemo" href="/memos">このメモを編集</a>
+          </div>
+          <div class="reader-actions" id="readerActions" hidden>
+            <button type="button" id="sourceBtn">この記事の材料にする</button>
+            <button type="button" id="linkBtn">リンクする</button>
+          </div>
+          <article id="viewer" class="memo-viewer"></article>
         </section>
       </main>
     </div>

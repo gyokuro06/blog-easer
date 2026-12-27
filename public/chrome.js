@@ -2,7 +2,6 @@ const items = [
   ["/", "一覧"],
   ["/memos", "メモを書く"],
   ["/articles", "記事を書く"],
-  ["/materials", "材料メモ"],
   ["/publish", "投稿"],
 ];
 

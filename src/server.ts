@@ -230,8 +230,9 @@ app.get("/articles", (_req, res) => {
   res.sendFile(path.join(publicDir, "articles.html"));
 });
 
-app.get("/materials", (_req, res) => {
-  res.sendFile(path.join(publicDir, "materials.html"));
+app.get("/materials", (req, res) => {
+  const title = typeof req.query.title === "string" ? req.query.title : "";
+  res.redirect(title ? `/?memo=${encodeURIComponent(title)}` : "/");
 });
 
 app.get("/publish", (_req, res) => {

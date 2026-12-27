@@ -33,12 +33,7 @@ render(
   (item) => `/?memo=${encodeURIComponent(item.title)}`,
   (item) => (item.usedIn?.length ? `${item.usedIn.length}件の記事で使用` : "まだ記事に使っていません"),
 );
-render(
-  articleList,
-  items.filter((item) => item.kind === "article"),
-  (item) => `/articles?title=${encodeURIComponent(item.title)}`,
-  (item) => (item.tags?.length ? item.tags.join(", ") : "タグなし"),
-);
+renderArticles();
 
 sourceBtn.addEventListener("click", () => toggle("sources"));
 linkBtn.addEventListener("click", () => toggle("links"));
@@ -58,10 +53,29 @@ function showTab(kind) {
     tab.classList.toggle("active", active);
     tab.setAttribute("aria-selected", String(active));
   });
-  writeLink.href = listKind === "article" ? "/articles" : "/memos";
+  writeLink.href = listKind === "article" ? "/articles?new=1" : "/memos";
   writeLink.textContent = listKind === "article" ? "記事を書く" : "メモを書く";
   backToList.href = listKind === "article" ? "/?tab=article" : "/";
   if (!openTitle && !memo) history.replaceState(null, "", listKind === "article" ? "/?tab=article" : "/");
+}
+
+function renderArticles() {
+  const articles = items.filter((item) => item.kind === "article");
+  const draft = readDraft();
+  const title = (draft.meta.title || "").trim();
+  const body = (draft.markdown || "").trim();
+  const unsaved = (title || body) && !articles.some((item) => item.title === title);
+  const rows = [];
+  if (unsaved) {
+    rows.push(`<li><a href="/articles">${escapeHtml(title || "無題の記事")}</a><span>書きかけ</span></li>`);
+  }
+  rows.push(
+    ...articles.map(
+      (item) =>
+        `<li><a href="/articles?title=${encodeURIComponent(item.title)}">${escapeHtml(item.title)}</a><span>${escapeHtml(item.tags?.length ? item.tags.join(", ") : "タグなし")}</span></li>`,
+    ),
+  );
+  articleList.innerHTML = rows.length ? rows.join("") : "<li class=\"hint\">まだありません。</li>";
 }
 
 function render(root, items, hrefFor, noteFor) {

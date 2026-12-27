@@ -1,4 +1,4 @@
-import { readDraft, writeDraft } from "./draft.js";
+import { emptyDraft, readDraft, writeDraft } from "./draft.js";
 
 const els = {
   title: document.getElementById("title"),
@@ -16,8 +16,15 @@ init();
 
 async function init() {
   bind();
-  const title = new URLSearchParams(location.search).get("title");
-  if (title) await loadArticle(title);
+  const params = new URLSearchParams(location.search);
+  const title = params.get("title");
+  if (params.get("new") === "1") {
+    const blank = emptyDraft();
+    writeDraft(blank);
+    fill(blank);
+    history.replaceState(null, "", "/articles");
+    window.dispatchEvent(new Event("blog-easer-draft"));
+  } else if (title) await loadArticle(title);
   else fill(draft);
   await refreshPreview();
 }

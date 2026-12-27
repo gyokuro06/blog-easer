@@ -1,20 +1,12 @@
-const items = [
-  ["/", "一覧"],
-  ["/articles", "記事を書く"],
-];
-
 const side = document.getElementById("side");
 if (side) {
-  const path = location.pathname === "/publish" ? "/articles" : location.pathname === "/memos" ? "/" : location.pathname;
   side.innerHTML = `
     <div class="brand">
       <p class="eyebrow">blog-easer</p>
       <strong>書く場所を分ける</strong>
     </div>
     <nav class="side-nav">
-      ${items
-        .map(([href, label]) => `<a href="${href}" class="${path === href ? "active" : ""}">${label}</a>`)
-        .join("")}
+      <a href="/" class="active">一覧</a>
     </nav>
     <p class="side-draft" id="sideDraft"></p>
     <p class="status" id="status">接続を確認しています…</p>

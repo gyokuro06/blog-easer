@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>記事 | blog-easer</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <header class="top">
+      <div>
+        <p class="eyebrow">Edit Anywhere, Syndicate Everywhere</p>
+        <h1>blog-easer</h1>
+        <nav class="nav">
+          <a href="/memos">メモ</a>
+          <a href="/articles" class="active">記事</a>
+        </nav>
+      </div>
+      <div class="status" id="status">接続を確認しています…</div>
+    </header>
+
+    <main>
+      <section class="panel meta">
+        <label>
+          タイトル
+          <input id="title" type="text" maxlength="120" placeholder="記事のタイトル" />
+        </label>
+        <label>
+          タグ
+          <input id="tags" type="text" placeholder="kubernetes, scrapbox" />
+        </label>
+        <label>
+          Zenn slug
+          <input id="slug" type="text" placeholder="空なら自動生成" />
+        </label>
+        <label>
+          絵文字
+          <input id="emoji" type="text" maxlength="8" value="📝" />
+        </label>
+        <fieldset>
+          <legend>配信先（先に Scrapbox へ保存）</legend>
+          <label><input type="checkbox" id="dest-scrapbox" checked disabled /> Scrapbox</label>
+          <label><input type="checkbox" id="dest-hatena" /> はてなブログ</label>
+          <label><input type="checkbox" id="dest-zenn" /> Zenn</label>
+          <label><input type="checkbox" id="dest-qiita" /> Qiita</label>
+          <label><input type="checkbox" id="dest-x" /> X</label>
+        </fieldset>
+        <label class="inline">
+          <input type="checkbox" id="draft" checked />
+          下書きとして保存する（X は投稿しない）
+        </label>
+        <label>
+          X 用テキスト
+          <input id="xText" type="text" maxlength="280" placeholder="空ならタイトルを使います" />
+        </label>
+        <p class="hint" id="suggestion">本文に合わせて配信先の候補を出します。</p>
+      </section>
+
+      <section class="article-layout">
+        <div class="pane">
+          <div class="pane-head">
+            <h2>Markdown</h2>
+            <button type="button" id="loadBtn" class="ghost">タイトルで読み込む</button>
+          </div>
+          <textarea id="markdown" spellcheck="false" placeholder="# 見出し&#10;&#10;本文を Markdown で書きます。"></textarea>
+        </div>
+        <div class="pane">
+          <div class="tabs">
+            <button type="button" class="tab active" data-tab="preview">プレビュー</button>
+            <button type="button" class="tab" data-tab="scrapbox">Scrapbox記法</button>
+          </div>
+          <article id="preview" class="preview"></article>
+          <pre id="scrapboxPreview" class="scrapbox hidden"></pre>
+        </div>
+        <aside class="pane materials">
+          <div class="pane-head">
+            <h2>材料メモ</h2>
+          </div>
+          <div class="material-body">
+            <p class="hint">候補から選び、横で読みながら記事を書きます。メモ本文は記事に入りません。</p>
+            <div id="candidates"></div>
+            <h3>開いているメモ</h3>
+            <article id="memoViewer" class="memo-viewer">メモを選ぶと、ここに表示します。</article>
+          </div>
+        </aside>
+      </section>
+
+      <section class="actions">
+        <button type="button" id="saveBtn">Scrapboxに保存</button>
+        <button type="button" id="publishBtn" class="primary">保存して配信</button>
+      </section>
+
+      <section class="panel results" id="results" hidden>
+        <h2>結果</h2>
+        <ul id="resultList"></ul>
+      </section>
+    </main>
+    <script src="/app.js" type="module"></script>
+  </body>
+</html>

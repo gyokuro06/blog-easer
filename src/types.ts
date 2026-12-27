@@ -12,6 +12,26 @@ export type ArticleMeta = {
   type: "tech" | "idea";
   xText: string;
   published: Partial<Record<Destination, string>>;
+  sources: string[];
+  links: string[];
+};
+
+export type Memo = {
+  title: string;
+  body: string;
+  tags: string[];
+  links: string[];
+  usedIn: string[];
+  updatedAt: string;
+};
+
+export type CatalogItem = {
+  kind: "memo" | "article";
+  title: string;
+  tags: string[];
+  excerpt: string;
+  usedIn: string[];
+  updatedAt: string;
 };
 
 export type Article = {

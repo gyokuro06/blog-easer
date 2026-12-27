@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { parseArticle, suggestDestinations, zennSlug } from "../src/article.js";
-import { extractMarkdownFromScrapbox, markdownToScrapboxLines } from "../src/markdown-to-scrapbox.js";
+import { buildScrapboxPage, extractMarkdownFromScrapbox, markdownToScrapboxLines } from "../src/markdown-to-scrapbox.js";
+import { suggestRelated } from "../src/catalog.js";
 import { buildPostText } from "../src/destinations/x.js";
 import { publishMock } from "../src/mock.js";
 
@@ -79,6 +80,49 @@ test("認証情報が無い配信先はモック投稿になる", async () => {
   assert.match(result.message, /モック/);
 });
 
+test("記事ページの末尾に材料メモへのリンクを残す", () => {
+  const lines = buildScrapboxPage({
+    title: "記事",
+    markdown: "# 記事\n\n本文",
+    body: "# 記事\n\n本文",
+    destinations: ["scrapbox"],
+    tags: ["k8s"],
+    draft: true,
+    sources: ["材料メモ"],
+    links: ["関連記事"],
+  });
+  assert.ok(lines.includes("材料:"));
+  assert.ok(lines.includes(" [材料メモ]"));
+  assert.ok(lines.includes(" [関連記事]"));
+  assert.equal(lines.includes("材料メモの本文"), false);
+});
+
+test("関連候補は同じタグを優先する", () => {
+  const items = suggestRelated(
+    { title: "新しい記事", body: "Kubernetes の入口", tags: ["k8s"] },
+    [
+      {
+        kind: "memo",
+        title: "Podのメモ",
+        tags: ["k8s"],
+        excerpt: "Pod の再起動",
+        usedIn: [],
+        updatedAt: "",
+      },
+      {
+        kind: "memo",
+        title: "料理メモ",
+        tags: ["food"],
+        excerpt: "味噌汁",
+        usedIn: [],
+        updatedAt: "",
+      },
+    ],
+  );
+  assert.equal(items[0]?.title, "Podのメモ");
+  assert.equal(items.some((item) => item.title === "料理メモ"), false);
+});
+
 test("X 投稿文はタイトルを使う", () => {
   const text = buildPostText({
     markdown: "",
@@ -93,6 +137,8 @@ test("X 投稿文はタイトルを使う", () => {
       type: "idea",
       xText: "",
       published: {},
+      sources: [],
+      links: [],
     },
   });
   assert.equal(text, "公開しました");

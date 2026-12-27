@@ -4,7 +4,7 @@ import { publishHatena } from "./destinations/hatena.js";
 import { publishQiita } from "./destinations/qiita.js";
 import { publishX } from "./destinations/x.js";
 import { publishZenn } from "./destinations/zenn.js";
-import { saveToScrapbox } from "./scrapbox.js";
+import { markMemosUsed, saveToScrapbox } from "./scrapbox.js";
 import type { ArticleMeta, Destination, DestinationResult, SaveResult } from "./types.js";
 
 export async function saveAndMaybeSyndicate(input: {
@@ -45,6 +45,8 @@ export async function saveAndMaybeSyndicate(input: {
   if (Object.keys(published).length > 0) {
     await saveToScrapbox(parseArticle(markdown, meta));
   }
+
+  await markMemosUsed(meta.sources, meta.title);
 
   return { scrapbox, syndications, markdown, meta };
 }

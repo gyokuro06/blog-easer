@@ -20,6 +20,19 @@ function asStringArray(value: unknown): string[] {
   return [];
 }
 
+function asTitleArray(value: unknown): string[] {
+  if (Array.isArray(value)) {
+    return value.map((item) => String(item).trim()).filter(Boolean);
+  }
+  if (typeof value === "string") {
+    return value
+      .split(",")
+      .map((item) => item.trim())
+      .filter(Boolean);
+  }
+  return [];
+}
+
 function asDestinations(value: unknown): Destination[] {
   const items = asStringArray(value).map((item) => item.toLowerCase());
   const unique: Destination[] = [];
@@ -90,6 +103,8 @@ export function parseArticle(markdown: string, overrides?: Partial<ArticleMeta>)
       ...readPublished(data.published),
       ...(overrides?.published ?? {}),
     },
+    sources: uniqueTitles(overrides?.sources ?? asTitleArray(data.sources)),
+    links: uniqueTitles(overrides?.links ?? asTitleArray(data.links)),
   };
 
   if (overrides?.destinations) {
@@ -119,6 +134,10 @@ export function stringifyArticle(body: string, meta: ArticleMeta): string {
     `type: ${meta.type}`,
   ];
   if (meta.xText) lines.push(`x_text: ${yamlScalar(meta.xText)}`);
+  lines.push(meta.sources.length ? "sources:" : "sources: []");
+  lines.push(...meta.sources.map((title) => `  - ${yamlScalar(title)}`));
+  lines.push(meta.links.length ? "links:" : "links: []");
+  lines.push(...meta.links.map((title) => `  - ${yamlScalar(title)}`));
   if (Object.keys(meta.published).length > 0) {
     lines.push("published:");
     for (const [destination, url] of Object.entries(meta.published)) {
@@ -164,6 +183,14 @@ function firstHeading(body: string): string {
 
 function stringField(value: unknown): string {
   return typeof value === "string" ? value.trim() : "";
+}
+
+function uniqueTitles(values: string[]): string[] {
+  const out: string[] = [];
+  for (const value of values.map((item) => item.trim()).filter(Boolean)) {
+    if (!out.includes(value)) out.push(value);
+  }
+  return out;
 }
 
 function readPublished(value: unknown): Partial<Record<Destination, string>> {

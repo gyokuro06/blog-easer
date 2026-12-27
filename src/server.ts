@@ -4,13 +4,14 @@ import express from "express";
 import { parseArticle, suggestDestinations } from "./article.js";
 import { authRequired, checkPassword, clearSessionCookie, issueSessionCookie, requireAuth } from "./auth.js";
 import { config, scrapboxConfigured } from "./config.js";
-import { markdownToScrapboxLines } from "./markdown-to-scrapbox.js";
+import { buildScrapboxPage } from "./markdown-to-scrapbox.js";
 import { renderMarkdown } from "./preview.js";
 import { integrationStatus, saveAndMaybeSyndicate } from "./publish.js";
-import { loadFromScrapbox } from "./scrapbox.js";
+import { listCatalog, suggestRelated } from "./catalog.js";
+import { loadFromScrapbox, loadMemo, saveMemo } from "./scrapbox.js";
 import { readMockHtml } from "./mock.js";
 import { readLocalPageHtml } from "./store.js";
-import { DESTINATIONS, type ArticleMeta, type Destination } from "./types.js";
+import { DESTINATIONS, type ArticleMeta, type Destination, type Memo } from "./types.js";
 
 const root = path.dirname(fileURLToPath(import.meta.url));
 const publicDir = path.resolve(root, "../public");
@@ -63,7 +64,16 @@ app.post("/api/preview", (req, res) => {
       meta: article.meta,
       suggested: suggestDestinations(article.meta.title, article.body),
       html: renderMarkdown(article.body),
-      scrapboxLines: markdownToScrapboxLines(article.meta.title, article.body),
+      scrapboxLines: buildScrapboxPage({
+        title: article.meta.title,
+        markdown: article.markdown,
+        body: article.body,
+        destinations: article.meta.destinations,
+        tags: article.meta.tags,
+        draft: article.meta.draft,
+        sources: article.meta.sources,
+        links: article.meta.links,
+      }),
       markdown: article.markdown,
     });
   } catch (error) {
@@ -99,6 +109,59 @@ app.post("/api/publish", async (req, res) => {
   }
 });
 
+app.get("/api/catalog", async (_req, res) => {
+  try {
+    res.json({ items: await listCatalog() });
+  } catch (error) {
+    res.status(502).json({ error: error instanceof Error ? error.message : String(error) });
+  }
+});
+
+app.post("/api/suggest", async (req, res) => {
+  try {
+    const title = typeof req.body?.title === "string" ? req.body.title : "";
+    const body = typeof req.body?.body === "string" ? req.body.body : "";
+    const tags = Array.isArray(req.body?.tags) ? req.body.tags.map(String) : [];
+    const items = await listCatalog();
+    res.json({ items: suggestRelated({ title, body, tags }, items) });
+  } catch (error) {
+    res.status(502).json({ error: error instanceof Error ? error.message : String(error) });
+  }
+});
+
+app.get("/api/memos/:title", async (req, res) => {
+  try {
+    const memo = await loadMemo(req.params.title);
+    if (!memo) {
+      res.status(404).json({ error: "メモが見つかりません" });
+      return;
+    }
+    res.json(memo);
+  } catch (error) {
+    res.status(502).json({ error: error instanceof Error ? error.message : String(error) });
+  }
+});
+
+app.post("/api/memos", async (req, res) => {
+  try {
+    const memo = readMemo(req.body);
+    const existingArticle = await loadFromScrapbox(memo.title);
+    if (existingArticle) {
+      res.status(409).json({ error: "同じタイトルの記事があるので、メモのタイトルを変えてください" });
+      return;
+    }
+    const previous = await loadMemo(memo.title);
+    const saved = await saveMemo({
+      ...memo,
+      usedIn: previous?.usedIn ?? [],
+      updatedAt: new Date().toISOString(),
+    });
+    res.status(saved.ok ? 200 : 502).json({ memo: await loadMemo(memo.title), result: saved });
+  } catch (error) {
+    res.status(400).json({ error: error instanceof Error ? error.message : String(error) });
+  }
+});
+
 app.get("/api/pages/:title", async (req, res) => {
   try {
     const loaded = await loadFromScrapbox(req.params.title);
@@ -122,7 +185,7 @@ app.get("/mock/:destination/:title", async (req, res) => {
 });
 
 app.get("/local/scrapbox/:title", async (req, res) => {
-  const html = await readLocalPageHtml(req.params.title);
+  const html = await readLocalPageHtml(req.params.title, "article");
   if (!html) {
     res.status(404).send("not found");
     return;
@@ -130,8 +193,25 @@ app.get("/local/scrapbox/:title", async (req, res) => {
   res.type("html").send(html);
 });
 
+app.get("/local/memos/:title", async (req, res) => {
+  const html = await readLocalPageHtml(req.params.title, "memo");
+  if (!html) {
+    res.status(404).send("not found");
+    return;
+  }
+  res.type("html").send(html);
+});
+
+app.get(["/", "/memos"], (_req, res) => {
+  res.sendFile(path.join(publicDir, "memos.html"));
+});
+
+app.get("/articles", (_req, res) => {
+  res.sendFile(path.join(publicDir, "articles.html"));
+});
+
 app.get("*", (_req, res) => {
-  res.sendFile(path.join(publicDir, "index.html"));
+  res.status(404).send("not found");
 });
 
 app.listen(config.port, config.host, () => {
@@ -167,5 +247,24 @@ function readMeta(body: unknown): Partial<ArticleMeta> | undefined {
     slug: typeof input.slug === "string" ? input.slug : undefined,
     type: input.type === "idea" ? "idea" : input.type === "tech" ? "tech" : undefined,
     xText: typeof input.xText === "string" ? input.xText : undefined,
+    sources: Array.isArray(input.sources) ? input.sources.map(String) : undefined,
+    links: Array.isArray(input.links) ? input.links.map(String) : undefined,
+  };
+}
+
+function readMemo(body: unknown): Memo {
+  if (!body || typeof body !== "object") throw new Error("メモが必要です");
+  const input = body as Record<string, unknown>;
+  const title = typeof input.title === "string" ? input.title.trim() : "";
+  const memoBody = typeof input.body === "string" ? input.body : "";
+  if (!title) throw new Error("メモのタイトルが必要です");
+  if (!memoBody.trim()) throw new Error("メモの本文が空です");
+  return {
+    title,
+    body: memoBody,
+    tags: Array.isArray(input.tags) ? input.tags.map(String).map((item) => item.trim()).filter(Boolean) : [],
+    links: Array.isArray(input.links) ? input.links.map(String).map((item) => item.trim()).filter(Boolean) : [],
+    usedIn: [],
+    updatedAt: new Date().toISOString(),
   };
 }

@@ -15,11 +15,16 @@ const els = {
   loadBtn: document.getElementById("loadBtn"),
   results: document.getElementById("results"),
   resultList: document.getElementById("resultList"),
+  candidates: document.getElementById("candidates"),
+  memoViewer: document.getElementById("memoViewer"),
 };
 
 const destIds = ["scrapbox", "hatena", "zenn", "qiita", "x"];
 let previewTimer = 0;
 let destinationsTouched = false;
+let selectedSources = [];
+let selectedLinks = [];
+let openMemoTitle = "";
 
 const draftKey = "blog-easer-draft";
 
@@ -85,6 +90,8 @@ function payload() {
       draft: els.draft.checked,
       xText: els.xText.value.trim(),
       destinations: destIds.filter((dest) => document.getElementById(`dest-${dest}`).checked),
+      sources: selectedSources,
+      links: selectedLinks,
     },
   };
 }
@@ -123,6 +130,65 @@ async function refreshPreview() {
   els.suggestion.textContent = destinationsTouched
     ? `内容からの候補: ${data.suggested.join(", ")}（配信先は手動で選んでいます）`
     : `内容からの候補: ${data.suggested.join(", ")}`;
+  await refreshCandidates();
+}
+
+async function refreshCandidates() {
+  const response = await fetch("/api/suggest", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      title: els.title.value.trim(),
+      body: els.markdown.value,
+      tags: els.tags.value.split(",").map((item) => item.trim()).filter(Boolean),
+    }),
+  });
+  const data = await response.json();
+  const items = data.items || [];
+  els.candidates.innerHTML = items.length
+    ? items
+        .map((item) => {
+          const sourceChecked = selectedSources.includes(item.title) ? "checked" : "";
+          const linkChecked = selectedLinks.includes(item.title) ? "checked" : "";
+          const sourceBox =
+            item.kind === "memo"
+              ? `<label><input type="checkbox" data-role="source" data-title="${escapeAttr(item.title)}" ${sourceChecked} /> 材料</label>`
+              : "";
+          return `<div class="candidate"><button type="button" class="ghost" data-open="${escapeAttr(item.title)}" data-kind="${item.kind}">${escapeHtml(item.title)}</button>${sourceBox}<label><input type="checkbox" data-role="link" data-title="${escapeAttr(item.title)}" ${linkChecked} /> リンク</label></div>`;
+        })
+        .join("")
+    : "<p class=\"hint\">近いメモや記事はまだありません。</p>";
+  els.candidates.querySelectorAll("input[data-role]").forEach((input) => {
+    input.addEventListener("change", () => {
+      const title = input.dataset.title;
+      const list = input.dataset.role === "source" ? selectedSources : selectedLinks;
+      if (input.checked && !list.includes(title)) list.push(title);
+      if (!input.checked) {
+        const next = list.filter((item) => item !== title);
+        if (input.dataset.role === "source") selectedSources = next;
+        else selectedLinks = next;
+      }
+      persistDraft();
+    });
+  });
+  els.candidates.querySelectorAll("button[data-open]").forEach((button) => {
+    button.addEventListener("click", () => openMaterial(button.dataset.open, button.dataset.kind));
+  });
+}
+
+async function openMaterial(title, kind) {
+  openMemoTitle = title;
+  if (kind !== "memo") {
+    els.memoViewer.textContent = `「${title}」は記事です。リンク候補として選べます。`;
+    return;
+  }
+  const response = await fetch(`/api/memos/${encodeURIComponent(title)}`);
+  const memo = await response.json();
+  if (!response.ok) {
+    els.memoViewer.textContent = memo.error || "メモを開けませんでした";
+    return;
+  }
+  els.memoViewer.innerHTML = `<h3>${escapeHtml(memo.title)}</h3><pre>${escapeHtml(memo.body)}</pre>`;
 }
 
 function applySuggestion(suggested) {
@@ -145,6 +211,7 @@ async function submit(syndicate) {
     if (data.meta) applyMeta(data.meta);
     persistDraft();
     renderResults(data);
+    await refreshPreview();
     if (!response.ok && data.error) throw new Error(data.error);
   } catch (error) {
     showError(error);
@@ -203,6 +270,8 @@ function applyMeta(meta) {
   for (const dest of destIds) {
     document.getElementById(`dest-${dest}`).checked = (meta.destinations || ["scrapbox"]).includes(dest);
   }
+  selectedSources = meta.sources || [];
+  selectedLinks = meta.links || [];
 }
 
 function escapeHtml(value) {
@@ -246,6 +315,8 @@ function restoreDraft() {
     for (const dest of destIds) {
       document.getElementById(`dest-${dest}`).checked = (saved.meta?.destinations || ["scrapbox"]).includes(dest);
     }
+    selectedSources = saved.meta?.sources || [];
+    selectedLinks = saved.meta?.links || [];
     destinationsTouched = true;
   } catch {
     localStorage.removeItem(draftKey);

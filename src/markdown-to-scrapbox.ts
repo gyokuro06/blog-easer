@@ -99,6 +99,8 @@ export function buildScrapboxPage(options: {
   destinations: string[];
   tags: string[];
   draft: boolean;
+  sources?: string[];
+  links?: string[];
 }): string[] {
   const header = [
     options.title,
@@ -109,12 +111,47 @@ export function buildScrapboxPage(options: {
     "",
   ];
   const rendered = markdownToScrapboxLines(options.title, options.body).slice(1);
+  const materials = linkSection("材料", options.sources ?? []);
+  const related = linkSection("関連", options.links ?? []);
   const source = ["", "code:article.md", ...options.markdown.replace(/\r\n/g, "\n").split("\n").map((line) => `\t${line}`)];
-  return [...header, ...rendered, ...source];
+  return [...header, ...rendered, ...materials, ...related, ...source];
 }
 
-export function extractMarkdownFromScrapbox(lines: string[]): string | null {
-  const start = lines.findIndex((line) => line === "code:article.md");
+export function buildMemoPage(options: {
+  title: string;
+  body: string;
+  tags: string[];
+  links: string[];
+  usedIn: string[];
+}): string[] {
+  const markdown = [`# ${options.title}`, "", options.body.trimEnd(), ""].join("\n");
+  return [
+    options.title,
+    "",
+    ["#blog-easer-memo", ...options.tags.map((tag) => `#${sanitizeTag(tag)}`)].join(" "),
+    ...linkSection("関連", options.links),
+    ...linkSection("使った記事", options.usedIn),
+    "",
+    ...markdownToScrapboxLines(options.title, options.body).slice(1),
+    "",
+    "code:memo.md",
+    ...markdown.split("\n").map((line) => `\t${line}`),
+  ];
+}
+
+export function extractMemoBody(lines: string[]): string | null {
+  const markdown = extractCodeBlock(lines, "code:memo.md");
+  if (!markdown) return null;
+  return markdown.replace(/^#\s+.+\n+/, "").trimEnd();
+}
+
+function linkSection(label: string, titles: string[]): string[] {
+  if (titles.length === 0) return [];
+  return ["", `${label}:`, ...titles.map((title) => ` [${title}]`)];
+}
+
+function extractCodeBlock(lines: string[], marker: string): string | null {
+  const start = lines.findIndex((line) => line === marker);
   if (start < 0) return null;
   const collected: string[] = [];
   for (let i = start + 1; i < lines.length; i += 1) {
@@ -130,6 +167,10 @@ export function extractMarkdownFromScrapbox(lines: string[]): string | null {
     break;
   }
   return collected.join("\n").replace(/\n+$/, "") + "\n";
+}
+
+export function extractMarkdownFromScrapbox(lines: string[]): string | null {
+  return extractCodeBlock(lines, "code:article.md");
 }
 
 function sanitizeTag(tag: string): string {

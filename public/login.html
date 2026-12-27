@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>ログイン | blog-easer</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body class="login-body">
+    <form class="panel login" id="loginForm">
+      <h1>blog-easer</h1>
+      <p>編集画面を開くにはパスワードが必要です。</p>
+      <label>
+        パスワード
+        <input id="password" type="password" autocomplete="current-password" />
+      </label>
+      <button type="submit" class="primary">入る</button>
+      <p class="error" id="error" hidden></p>
+    </form>
+    <script src="/login.js" type="module"></script>
+  </body>
+</html>

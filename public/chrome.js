@@ -1,12 +1,11 @@
 const items = [
   ["/", "一覧"],
-  ["/memos", "メモを書く"],
   ["/articles", "記事を書く"],
 ];
 
 const side = document.getElementById("side");
 if (side) {
-  const path = location.pathname === "/publish" ? "/articles" : location.pathname;
+  const path = location.pathname === "/publish" ? "/articles" : location.pathname === "/memos" ? "/" : location.pathname;
   side.innerHTML = `
     <div class="brand">
       <p class="eyebrow">blog-easer</p>

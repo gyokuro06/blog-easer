@@ -11,8 +11,14 @@ const linkBtn = document.getElementById("linkBtn");
 const editMemo = document.getElementById("editMemo");
 const pageEyebrow = document.getElementById("pageEyebrow");
 const pageTitle = document.getElementById("pageTitle");
+const writeLink = document.getElementById("writeLink");
+const backToList = document.getElementById("backToList");
+const memoPanel = document.getElementById("memoPanel");
+const articlePanel = document.getElementById("articlePanel");
 
 let openTitle = "";
+let listKind = new URLSearchParams(location.search).get("tab") === "article" ? "article" : "memo";
+let returnTab = listKind;
 
 const response = await fetch("/api/catalog");
 if (response.status === 401) location.href = "/login";
@@ -34,9 +40,27 @@ render(
 
 sourceBtn.addEventListener("click", () => toggle("sources"));
 linkBtn.addEventListener("click", () => toggle("links"));
-
+document.querySelectorAll(".list-tabs .tab").forEach((tab) => {
+  tab.addEventListener("click", () => showTab(tab.dataset.tab));
+});
 const memo = new URLSearchParams(location.search).get("memo");
+showTab(listKind);
 if (memo) await openMemo(memo);
+
+function showTab(kind) {
+  listKind = kind === "article" ? "article" : "memo";
+  memoPanel.hidden = listKind !== "memo";
+  articlePanel.hidden = listKind !== "article";
+  document.querySelectorAll(".list-tabs .tab").forEach((tab) => {
+    const active = tab.dataset.tab === listKind;
+    tab.classList.toggle("active", active);
+    tab.setAttribute("aria-selected", String(active));
+  });
+  writeLink.href = listKind === "article" ? "/articles" : "/memos";
+  writeLink.textContent = listKind === "article" ? "記事を書く" : "メモを書く";
+  backToList.href = listKind === "article" ? "/?tab=article" : "/";
+  if (!openTitle && !memo) history.replaceState(null, "", listKind === "article" ? "/?tab=article" : "/");
+}
 
 function render(root, items, hrefFor, noteFor) {
   root.innerHTML = items.length
@@ -60,6 +84,7 @@ async function openMemo(title) {
     readerActions.hidden = true;
     return;
   }
+  backToList.href = returnTab === "article" ? "/?tab=article" : "/";
   pageEyebrow.textContent = page.kind === "memo" ? "メモ" : "ページ";
   pageTitle.textContent = page.title;
   editMemo.href = page.kind === "memo" ? `/memos?title=${encodeURIComponent(page.title)}` : `/articles?title=${encodeURIComponent(page.title)}`;

@@ -14,26 +14,27 @@
         <header class="page-head">
           <div>
             <p class="eyebrow" id="pageEyebrow">一覧</p>
-            <h1 id="pageTitle">メモと記事</h1>
+            <h1 id="pageTitle">一覧</h1>
           </div>
           <div class="actions tight">
-            <a class="button" href="/memos">メモを書く</a>
-            <a class="button primary" href="/articles">記事を書く</a>
+            <a class="button primary" id="writeLink" href="/memos">メモを書く</a>
           </div>
         </header>
-        <section class="split-list" id="lists">
-          <section class="panel">
-            <h2>メモ</h2>
+        <section id="lists">
+          <div class="tabs list-tabs" role="tablist">
+            <button type="button" class="tab active" data-tab="memo" role="tab" aria-selected="true">メモ</button>
+            <button type="button" class="tab" data-tab="article" role="tab" aria-selected="false">記事</button>
+          </div>
+          <section class="panel" id="memoPanel">
             <ul id="memoList" class="plain-list"></ul>
           </section>
-          <section class="panel">
-            <h2>記事</h2>
+          <section class="panel" id="articlePanel" hidden>
             <ul id="articleList" class="plain-list"></ul>
           </section>
         </section>
         <section class="panel memo-detail" id="memoDetail" hidden>
           <div class="page-head">
-            <a class="button" href="/">一覧へ戻る</a>
+            <a class="button" id="backToList" href="/">一覧へ戻る</a>
             <a class="button" id="editMemo" href="/memos">このメモを編集</a>
           </div>
           <div class="reader-actions" id="readerActions" hidden>

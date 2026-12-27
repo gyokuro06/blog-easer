@@ -14,7 +14,8 @@ const sourceBtn = document.getElementById("peekSourceBtn");
 const linkBtn = document.getElementById("peekLinkBtn");
 const peekContext = document.getElementById("peekContext");
 
-let items = [];
+let catalog = [];
+let recommended = [];
 let openTitle = "";
 
 openBtn.addEventListener("click", () => openPeek());
@@ -28,13 +29,27 @@ document.addEventListener("keydown", (event) => {
 });
 
 async function openPeek() {
-  const response = await fetch("/api/catalog");
-  if (response.status === 401) {
+  const draft = readDraft();
+  const [catalogResponse, suggestResponse] = await Promise.all([
+    fetch("/api/catalog"),
+    fetch("/api/suggest", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        title: draft.meta.title || "",
+        body: draft.markdown || "",
+        tags: draft.meta.tags || [],
+      }),
+    }),
+  ]);
+  if (catalogResponse.status === 401 || suggestResponse.status === 401) {
     location.href = "/login";
     return;
   }
-  const data = await response.json();
-  items = (data.items || []).filter((item) => item.kind === "memo");
+  const catalogData = await catalogResponse.json();
+  const suggestData = await suggestResponse.json();
+  catalog = catalogData.items || [];
+  recommended = (suggestData.items || []).filter((item) => item.kind === "memo");
   showList();
   peek.hidden = false;
   backdrop.hidden = false;
@@ -50,27 +65,60 @@ function closePeek() {
 
 function showList() {
   openTitle = "";
-  titleEl.textContent = "メモ";
+  titleEl.textContent = "関連";
   list.hidden = false;
   detail.hidden = true;
-  list.innerHTML = items.length
-    ? items
-        .map((item) => {
-          const draft = readDraft();
-          const marks = [
-            draft.meta.sources?.includes(item.title) ? "材料" : "",
-            draft.meta.links?.includes(item.title) ? "リンク" : "",
-          ].filter(Boolean);
-          return `<li><button type="button" class="ghost" data-title="${escapeAttr(item.title)}">${escapeHtml(item.title)}</button><span>${escapeHtml(marks.join(" · ") || item.excerpt || "")}</span></li>`;
-        })
-        .join("")
-    : "<li class=\"hint\">まだメモがありません。</li>";
+  const draft = readDraft();
+  const current = draft.meta.title || "";
+  const linked = new Set(draft.meta.links || []);
+  const articles = catalog.filter((item) => item.kind === "article" && item.title !== current);
+  const linkedArticles = articles.filter((item) => linked.has(item.title));
+  const unlinkedArticles = articles.filter((item) => !linked.has(item.title));
+  const relatedMemos = uniqueByTitle([
+    ...recommended,
+    ...catalog.filter((item) => item.kind === "memo" && isRelatedMemo(item.title, draft)),
+  ]);
+  list.innerHTML = [
+    section("リンク済みの記事", linkedArticles, "リンクしている記事はまだありません。"),
+    section("推奨メモ", relatedMemos, "近いメモはまだありません。"),
+    section("リンクしていない記事", unlinkedArticles, "リンクしていない記事はありません。"),
+  ].join("");
   list.querySelectorAll("button[data-title]").forEach((button) => {
-    button.addEventListener("click", () => openMemo(button.dataset.title));
+    button.addEventListener("click", () => openPage(button.dataset.title));
   });
 }
 
-async function openMemo(title) {
+function section(heading, items, empty) {
+  const body = items.length
+    ? `<ul class="plain-list">${items.map((item) => row(item)).join("")}</ul>`
+    : `<p class="hint">${escapeHtml(empty)}</p>`;
+  return `<section class="peek-section"><h2>${escapeHtml(heading)}</h2>${body}</section>`;
+}
+
+function row(item) {
+  const draft = readDraft();
+  const marks = [
+    item.kind === "memo" && draft.meta.sources?.includes(item.title) ? "材料" : "",
+    draft.meta.links?.includes(item.title) ? "リンク" : "",
+    item.kind === "memo" ? item.reason || "" : "",
+  ].filter(Boolean);
+  return `<li><button type="button" class="ghost" data-title="${escapeAttr(item.title)}">${escapeHtml(item.title)}</button><span>${escapeHtml(marks.join(" · ") || item.excerpt || "")}</span></li>`;
+}
+
+function isRelatedMemo(title, draft) {
+  return Boolean(draft.meta.sources?.includes(title) || draft.meta.links?.includes(title));
+}
+
+function uniqueByTitle(items) {
+  const seen = new Set();
+  return items.filter((item) => {
+    if (!item?.title || seen.has(item.title)) return false;
+    seen.add(item.title);
+    return true;
+  });
+}
+
+async function openPage(title) {
   openTitle = title;
   list.hidden = true;
   detail.hidden = false;
@@ -78,7 +126,7 @@ async function openMemo(title) {
   const page = await response.json();
   if (!response.ok) {
     titleEl.textContent = title;
-    viewer.textContent = page.error || "メモを開けませんでした";
+    viewer.textContent = page.error || "ページを開けませんでした";
     actions.hidden = true;
     return;
   }
@@ -86,14 +134,16 @@ async function openMemo(title) {
   const draft = readDraft();
   actions.hidden = !draft.meta.title;
   peekContext.textContent = draft.meta.title
-    ? `いま書いている記事「${draft.meta.title}」との関係です。メモ本文は記事に入りません。材料にすると Scrapbox の記事末尾にリンクが残ります。リンクは、材料とは別に関連ページとしてつなぎます。`
+    ? page.kind === "article"
+      ? `いま書いている記事「${draft.meta.title}」との関係です。記事本文は入れません。リンクすると Scrapbox の記事ページで関連ページとしてつなぎます。`
+      : `いま書いている記事「${draft.meta.title}」との関係です。メモ本文は記事に入りません。材料にすると Scrapbox の記事末尾にリンクが残ります。リンクは、材料とは別に関連ページとしてつなぎます。`
     : "";
   sourceBtn.hidden = page.kind !== "memo";
   sourceBtn.textContent = draft.meta.sources?.includes(title) ? "この記事の材料から外す" : "この記事の材料にする";
   linkBtn.textContent = draft.meta.links?.includes(title) ? "この記事からのリンクを外す" : "この記事からリンクする";
   viewer.innerHTML = `<pre>${escapeHtml(page.body)}</pre>${related("直接つながるページ", page.links1hop)}${related("ひとつ先のページ", page.links2hop)}`;
   viewer.querySelectorAll("button[data-related]").forEach((button) => {
-    button.addEventListener("click", () => openMemo(button.dataset.related));
+    button.addEventListener("click", () => openPage(button.dataset.related));
   });
 }
 
@@ -117,5 +167,5 @@ function toggle(key) {
   writeDraft(draft);
   window.dispatchEvent(new Event("blog-easer-draft"));
   window.dispatchEvent(new Event("blog-easer-materials"));
-  openMemo(openTitle);
+  openPage(openTitle);
 }

@@ -16,7 +16,7 @@
           </div>
           <div class="actions tight">
             <a class="button" href="/?tab=article">一覧へ</a>
-            <button type="button" id="memoPeekBtn">メモを見る</button>
+            <button type="button" id="memoPeekBtn">関連を見る</button>
             <a class="button primary" href="/publish">投稿へ</a>
           </div>
         </header>
@@ -50,14 +50,14 @@
       </main>
     </div>
     <div class="peek-backdrop" id="peekBackdrop" hidden></div>
-    <aside class="peek" id="memoPeek" hidden aria-label="メモ">
+    <aside class="peek" id="memoPeek" hidden aria-label="関連">
       <div class="peek-head">
-        <strong id="peekTitle">メモ</strong>
+        <strong id="peekTitle">関連</strong>
         <button type="button" id="peekClose">閉じる</button>
       </div>
-      <ul id="peekList" class="plain-list"></ul>
+      <div id="peekList"></div>
       <div id="peekDetail" hidden>
-        <button type="button" id="peekBack">メモ一覧へ</button>
+        <button type="button" id="peekBack">関連へ戻る</button>
         <div class="reader-actions" id="peekActions" hidden>
           <p class="hint" id="peekContext"></p>
           <div class="action-row">

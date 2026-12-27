@@ -60,8 +60,11 @@
       <div id="peekDetail" hidden>
         <button type="button" id="peekBack">メモ一覧へ</button>
         <div class="reader-actions" id="peekActions" hidden>
-          <button type="button" id="peekSourceBtn">この記事の材料にする</button>
-          <button type="button" id="peekLinkBtn">リンクする</button>
+          <p class="hint" id="peekContext"></p>
+          <div class="action-row">
+            <button type="button" id="peekSourceBtn">この記事の材料にする</button>
+            <button type="button" id="peekLinkBtn">この記事からリンクする</button>
+          </div>
         </div>
         <article id="peekViewer" class="memo-viewer"></article>
       </div>

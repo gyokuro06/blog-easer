@@ -37,9 +37,13 @@
             <a class="button" id="backToList" href="/">一覧へ戻る</a>
             <a class="button" id="editMemo" href="/memos">このメモを編集</a>
           </div>
+          <p class="hint" id="readerNote">開いているメモの本文です。記事の本文には入りません。</p>
           <div class="reader-actions" id="readerActions" hidden>
-            <button type="button" id="sourceBtn">この記事の材料にする</button>
-            <button type="button" id="linkBtn">リンクする</button>
+            <p class="hint" id="readerContext"></p>
+            <div class="action-row">
+              <button type="button" id="sourceBtn">この記事の材料にする</button>
+              <button type="button" id="linkBtn">この記事からリンクする</button>
+            </div>
           </div>
           <article id="viewer" class="memo-viewer"></article>
         </section>

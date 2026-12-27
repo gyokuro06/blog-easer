@@ -8,6 +8,8 @@ const viewer = document.getElementById("viewer");
 const readerActions = document.getElementById("readerActions");
 const sourceBtn = document.getElementById("sourceBtn");
 const linkBtn = document.getElementById("linkBtn");
+const readerNote = document.getElementById("readerNote");
+const readerContext = document.getElementById("readerContext");
 const editMemo = document.getElementById("editMemo");
 const pageEyebrow = document.getElementById("pageEyebrow");
 const pageTitle = document.getElementById("pageTitle");
@@ -85,17 +87,23 @@ async function openMemo(title) {
     return;
   }
   backToList.href = returnTab === "article" ? "/?tab=article" : "/";
-  pageEyebrow.textContent = page.kind === "memo" ? "メモ" : "ページ";
+  pageEyebrow.textContent = page.kind === "memo" ? "メモ" : "記事";
   pageTitle.textContent = page.title;
   editMemo.href = page.kind === "memo" ? `/memos?title=${encodeURIComponent(page.title)}` : `/articles?title=${encodeURIComponent(page.title)}`;
   editMemo.textContent = page.kind === "memo" ? "このメモを編集" : "この記事を開く";
+  readerNote.textContent = page.kind === "memo"
+    ? "開いているメモの本文です。記事の本文には入りません。"
+    : "開いている記事の本文です。";
   const draft = readDraft();
   readerActions.hidden = !draft.meta.title;
+  readerContext.textContent = draft.meta.title
+    ? `いま書いている記事「${draft.meta.title}」との関係です。材料にすると Scrapbox の記事末尾にこのページへのリンクが残ります。リンクは、材料とは別に関連ページとしてつなぎます。`
+    : "";
   sourceBtn.hidden = page.kind !== "memo";
-  sourceBtn.textContent = draft.meta.sources?.includes(title) ? "材料から外す" : "この記事の材料にする";
-  linkBtn.textContent = draft.meta.links?.includes(title) ? "リンクを外す" : "リンクする";
+  sourceBtn.textContent = draft.meta.sources?.includes(title) ? "この記事の材料から外す" : "この記事の材料にする";
+  linkBtn.textContent = draft.meta.links?.includes(title) ? "この記事からのリンクを外す" : "この記事からリンクする";
   document.title = `${page.title} | blog-easer`;
-  viewer.innerHTML = `<pre>${escapeHtml(page.body)}</pre>${related("1 hop", page.links1hop)}${related("2 hop", page.links2hop)}`;
+  viewer.innerHTML = `<pre>${escapeHtml(page.body)}</pre>${related("直接つながるページ", page.links1hop)}${related("ひとつ先のページ", page.links2hop)}`;
   viewer.querySelectorAll("a[data-related]").forEach((link) => {
     link.addEventListener("click", (event) => {
       event.preventDefault();

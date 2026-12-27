@@ -12,6 +12,7 @@ const viewer = document.getElementById("peekViewer");
 const actions = document.getElementById("peekActions");
 const sourceBtn = document.getElementById("peekSourceBtn");
 const linkBtn = document.getElementById("peekLinkBtn");
+const peekContext = document.getElementById("peekContext");
 
 let items = [];
 let openTitle = "";
@@ -84,10 +85,13 @@ async function openMemo(title) {
   titleEl.textContent = page.title;
   const draft = readDraft();
   actions.hidden = !draft.meta.title;
+  peekContext.textContent = draft.meta.title
+    ? `いま書いている記事「${draft.meta.title}」との関係です。メモ本文は記事に入りません。材料にすると Scrapbox の記事末尾にリンクが残ります。リンクは、材料とは別に関連ページとしてつなぎます。`
+    : "";
   sourceBtn.hidden = page.kind !== "memo";
-  sourceBtn.textContent = draft.meta.sources?.includes(title) ? "材料から外す" : "この記事の材料にする";
-  linkBtn.textContent = draft.meta.links?.includes(title) ? "リンクを外す" : "リンクする";
-  viewer.innerHTML = `<pre>${escapeHtml(page.body)}</pre>${related("1 hop", page.links1hop)}${related("2 hop", page.links2hop)}`;
+  sourceBtn.textContent = draft.meta.sources?.includes(title) ? "この記事の材料から外す" : "この記事の材料にする";
+  linkBtn.textContent = draft.meta.links?.includes(title) ? "この記事からのリンクを外す" : "この記事からリンクする";
+  viewer.innerHTML = `<pre>${escapeHtml(page.body)}</pre>${related("直接つながるページ", page.links1hop)}${related("ひとつ先のページ", page.links2hop)}`;
   viewer.querySelectorAll("button[data-related]").forEach((button) => {
     button.addEventListener("click", () => openMemo(button.dataset.related));
   });

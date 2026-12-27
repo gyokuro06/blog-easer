@@ -59,6 +59,30 @@ export async function readLocalPage(
   };
 }
 
+export async function readLocalStoredPage(
+  title: string,
+): Promise<{ kind: "memo" | "article"; title: string; body: string; links: string[]; url: string } | null> {
+  const memo = await readStored("memo", title);
+  if (memo) {
+    return {
+      kind: "memo",
+      title: memo.title,
+      body: memo.markdown.replace(/^#\s+.+\n+/, "").trimEnd(),
+      links: memo.links ?? [],
+      url: `/local/memos/${encodeURIComponent(title)}`,
+    };
+  }
+  const article = await readStored("article", title);
+  if (!article) return null;
+  return {
+    kind: "article",
+    title: article.title,
+    body: article.markdown.replace(/^---[\s\S]*?---/, "").trim(),
+    links: article.links ?? [],
+    url: `/local/scrapbox/${encodeURIComponent(title)}`,
+  };
+}
+
 export async function readLocalMemo(title: string): Promise<Memo | null> {
   const parsed = await readStored("memo", title);
   if (!parsed) return null;
@@ -99,8 +123,9 @@ async function listFolder(kind: "memo" | "article"): Promise<CatalogItem[]> {
         kind,
         title: parsed.title,
         tags: parsed.tags ?? [],
-        excerpt: parsed.markdown.replace(/^---[\s\S]*?---/, "").replace(/\s+/g, " ").trim().slice(0, 120),
+        excerpt: plainExcerpt(parsed.markdown),
         usedIn: parsed.usedIn ?? [],
+        links: [...new Set(parsed.links ?? [])],
         updatedAt: parsed.updatedAt,
       });
     }
@@ -117,6 +142,15 @@ async function readStored(kind: "memo" | "article", title: string): Promise<Stor
   } catch {
     return null;
   }
+}
+
+function plainExcerpt(markdown: string): string {
+  return markdown
+    .replace(/^---[\s\S]*?---/, "")
+    .replace(/^#+\s+/gm, "")
+    .replace(/\s+/g, " ")
+    .trim()
+    .slice(0, 120);
 }
 
 function escapeHtml(value: string): string {

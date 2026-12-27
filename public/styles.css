@@ -87,9 +87,8 @@ fieldset label, .inline, .candidates label, .candidate label {
 .candidates label { justify-content: flex-start; }
 .candidate {
   display: grid;
-  grid-template-columns: 1fr auto auto;
-  gap: 8px;
-  align-items: center;
+  grid-template-columns: 1fr;
+  gap: 4px;
 }
 .hint { grid-column: 1 / -1; margin: 0; color: var(--muted); font-size: 13px; }
 .editor, .article-layout {
@@ -110,11 +109,18 @@ fieldset label, .inline, .candidates label, .candidate label {
 .memo-list span, .candidate span { color: var(--muted); font-size: 12px; }
 .memo-editor { display: grid; gap: 12px; }
 .memo-editor textarea { min-height: 240px; border: 1px solid var(--line); border-radius: 12px; }
-.candidates, .material-body { display: grid; gap: 8px; }
-.candidate { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.candidates, .material-body, #candidates { display: grid; gap: 12px; }
+.candidate { padding-bottom: 8px; border-bottom: 1px solid var(--line); }
+.candidate:last-child { border-bottom: 0; padding-bottom: 0; }
+.candidate-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.candidate .reason { display: block; color: var(--muted); font-size: 12px; }
 .material-body { padding: 12px 14px 18px; overflow: auto; }
 .memo-viewer { white-space: pre-wrap; }
 .memo-viewer pre { white-space: pre-wrap; font: inherit; }
+.memo-viewer h4 { margin: 12px 0 6px; }
+.related { list-style: none; padding: 0; margin: 0; display: grid; gap: 6px; }
+.related li { display: grid; gap: 2px; }
+.related span { color: var(--muted); font-size: 12px; }
 .pane { min-height: 520px; display: flex; flex-direction: column; overflow: hidden; }
 .pane-head, .tabs {
   display: flex;

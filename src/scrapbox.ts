@@ -8,12 +8,13 @@ import {
   extractMemoBody,
 } from "./markdown-to-scrapbox.js";
 import { listLocalCatalog, readLocalMemo, readLocalPage, writeLocalPage } from "./store.js";
-import type { Article, CatalogItem, DestinationResult, Memo } from "./types.js";
+import type { Article, CatalogItem, DestinationResult, Memo, PageContext, RelatedPage } from "./types.js";
 
 type PageData = {
   id?: string;
   title?: string;
   persistent?: boolean;
+  links?: string[];
   lines?: { id?: string; text?: string }[];
 };
 
@@ -71,7 +72,7 @@ export async function saveToScrapbox(article: Article): Promise<DestinationResul
     const stored = await writeLocalPage(article.meta.title, lines, article.markdown, {
       kind: "article",
       tags: article.meta.tags,
-      links: [...article.meta.sources, ...article.meta.links],
+      links: [...new Set([...article.meta.sources, ...article.meta.links])],
     });
     return {
       destination: "scrapbox",
@@ -155,6 +156,42 @@ export async function markMemosUsed(sources: string[], articleTitle: string): Pr
   }
 }
 
+export async function searchVector(
+  query: string,
+): Promise<{ title: string; score?: number; exists?: boolean; linked?: number }[]> {
+  const result = await requestJson<{ pages?: { title: string; score?: number; exists?: boolean; linked?: number }[] }>(
+    apiUrl(`/api/pages/${encodeURIComponent(config.scrapbox.project)}/search/vector/titles?q=${encodeURIComponent(query)}`),
+    { headers: credentialHeaders() },
+  );
+  return result.pages ?? [];
+}
+
+export async function searchFullText(query: string): Promise<{ title: string; lines?: string[] }[]> {
+  const result = await requestJson<{ pages?: { title: string; lines?: string[] }[] }>(
+    apiUrl(
+      `/api/pages/${encodeURIComponent(config.scrapbox.project)}/search/query?q=${encodeURIComponent(query)}&op=or`,
+    ),
+    { headers: credentialHeaders() },
+  );
+  return result.pages ?? [];
+}
+
+export async function listHopLinks(
+  title: string,
+  hop: 1 | 2,
+): Promise<{ title: string; descriptions?: string[] }[]> {
+  const result = await requestJson<{
+    links1hop?: { title: string; descriptions?: string[] }[];
+    links2hop?: { title: string; descriptions?: string[] }[];
+  }>(
+    apiUrl(
+      `/api/pages/v2/${encodeURIComponent(config.scrapbox.project)}/${encodeURIComponent(title)}/links${hop}hop`,
+    ),
+    { headers: credentialHeaders() },
+  );
+  return hop === 1 ? (result.links1hop ?? []) : (result.links2hop ?? []);
+}
+
 export async function listScrapboxCatalog(): Promise<CatalogItem[]> {
   if (!scrapboxConfigured()) return listLocalCatalog();
   const items: CatalogItem[] = [];
@@ -189,6 +226,39 @@ export async function listScrapboxCatalog(): Promise<CatalogItem[]> {
     skip += pages.length;
   }
   return items;
+}
+
+export async function readPageContext(title: string): Promise<PageContext | null> {
+  if (!scrapboxConfigured()) return null;
+  const page = await getPage(title);
+  const [one, two] = await Promise.all([
+    listHopLinks(title, 1).catch(() => []),
+    listHopLinks(title, 2).catch(() => []),
+  ]);
+  if ((!page || page.persistent === false) && one.length === 0 && two.length === 0) return null;
+  const texts = (page?.lines ?? []).map((line) => line.text ?? "");
+  const memoBody = texts.some((line) => line.includes("#blog-easer-memo")) ? extractMemoBody(texts) : null;
+  const articleBody = extractMarkdownFromScrapbox(texts);
+  const kind = memoBody != null ? "memo" : articleBody != null ? "article" : "page";
+  const body =
+    memoBody ??
+    articleBody?.replace(/^---[\s\S]*?---/, "").trim() ??
+    texts.slice(1, 40).join("\n").trim();
+  return {
+    title: page?.title || title,
+    kind,
+    body: body || "本文はまだありません。関連ページから文脈を読めます。",
+    url: pageUrl(page?.title || title),
+    links1hop: toRelated(one),
+    links2hop: toRelated(two),
+  };
+}
+
+function toRelated(pages: { title: string; descriptions?: string[] }[]): RelatedPage[] {
+  return pages.slice(0, 12).map((page) => ({
+    title: page.title,
+    excerpt: (page.descriptions ?? []).join(" ").slice(0, 80),
+  }));
 }
 
 export async function loadFromScrapbox(title: string): Promise<{ markdown: string; url: string } | null> {

@@ -37,7 +37,7 @@ async function refreshStatus() {
   const status = await response.json();
   els.status.textContent = status.mock
     ? "モック動作中（メモもローカルの Scrapbox 代替に保存します）"
-    : `Scrapbox: ${status.scrapboxProject}`;
+    : `Scrapbox: ${status.scrapboxProject}（検索と 1 hop / 2 hop）`;
 }
 
 async function refreshList() {
@@ -83,7 +83,9 @@ function renderCandidates(items) {
     ? items
         .map((item) => {
           const checked = selectedLinks.includes(item.title) ? "checked" : "";
-          return `<label><input type="checkbox" data-title="${escapeAttr(item.title)}" ${checked} /> <span>${escapeHtml(item.title)}</span> <span>${item.kind === "memo" ? "メモ" : "記事"}</span></label>`;
+          const kind = item.kind === "memo" ? "メモ" : item.kind === "article" ? "記事" : "ページ";
+          const reason = item.reason ? ` <span>${escapeHtml(item.reason)}</span>` : "";
+          return `<label><input type="checkbox" data-title="${escapeAttr(item.title)}" ${checked} /> <span>${escapeHtml(item.title)}</span> <span>${kind}</span>${reason}</label>`;
         })
         .join("")
     : "<p class=\"hint\">近いメモや記事はまだありません。</p>";

@@ -22,6 +22,7 @@ const els = {
 const destIds = ["scrapbox", "hatena", "zenn", "qiita", "x"];
 let previewTimer = 0;
 let destinationsTouched = false;
+let titleTouched = false;
 let selectedSources = [];
 let selectedLinks = [];
 let openMemoTitle = "";
@@ -38,6 +39,9 @@ async function init() {
 }
 
 function bind() {
+  els.title.addEventListener("input", () => {
+    titleTouched = true;
+  });
   for (const id of ["title", "tags", "slug", "emoji", "xText", "markdown"]) {
     document.getElementById(id).addEventListener("input", () => {
       persistDraft();
@@ -74,7 +78,7 @@ async function refreshStatus() {
     return;
   }
   const hub = status.scrapboxConfigured
-    ? `Scrapbox: ${status.scrapboxProject}`
+    ? `Scrapbox: ${status.scrapboxProject}（検索と 1 hop / 2 hop）`
     : "Scrapbox未設定（ローカル保管）";
   els.status.textContent = missing.length ? `${hub} / 未設定: ${missing.join(", ")}` : `${hub} / 配信先は設定済み`;
 }
@@ -123,7 +127,7 @@ async function refreshPreview() {
   });
   const data = await response.json();
   if (!response.ok) throw new Error(data.error || "プレビューに失敗しました");
-  if (!els.title.value && data.meta.title) els.title.value = data.meta.title;
+  if (!titleTouched && !els.title.value && data.meta.title) els.title.value = data.meta.title;
   els.preview.innerHTML = data.html;
   els.scrapboxPreview.textContent = data.scrapboxLines.join("\n");
   if (!destinationsTouched) applySuggestion(data.suggested);
@@ -154,7 +158,8 @@ async function refreshCandidates() {
             item.kind === "memo"
               ? `<label><input type="checkbox" data-role="source" data-title="${escapeAttr(item.title)}" ${sourceChecked} /> 材料</label>`
               : "";
-          return `<div class="candidate"><button type="button" class="ghost" data-open="${escapeAttr(item.title)}" data-kind="${item.kind}">${escapeHtml(item.title)}</button>${sourceBox}<label><input type="checkbox" data-role="link" data-title="${escapeAttr(item.title)}" ${linkChecked} /> リンク</label></div>`;
+          const reason = item.reason ? `<span class="reason">${escapeHtml(item.reason)}</span>` : "";
+          return `<div class="candidate"><div class="candidate-row"><button type="button" class="ghost" data-open="${escapeAttr(item.title)}" data-kind="${item.kind}">${escapeHtml(item.title)}</button>${sourceBox}<label><input type="checkbox" data-role="link" data-title="${escapeAttr(item.title)}" ${linkChecked} /> リンク</label></div>${reason}</div>`;
         })
         .join("")
     : "<p class=\"hint\">近いメモや記事はまだありません。</p>";
@@ -169,6 +174,7 @@ async function refreshCandidates() {
         else selectedLinks = next;
       }
       persistDraft();
+      schedulePreview();
     });
   });
   els.candidates.querySelectorAll("button[data-open]").forEach((button) => {
@@ -176,19 +182,27 @@ async function refreshCandidates() {
   });
 }
 
-async function openMaterial(title, kind) {
+async function openMaterial(title) {
   openMemoTitle = title;
-  if (kind !== "memo") {
-    els.memoViewer.textContent = `「${title}」は記事です。リンク候補として選べます。`;
-    return;
-  }
-  const response = await fetch(`/api/memos/${encodeURIComponent(title)}`);
-  const memo = await response.json();
+  const response = await fetch(`/api/context/${encodeURIComponent(title)}`);
+  const page = await response.json();
   if (!response.ok) {
-    els.memoViewer.textContent = memo.error || "メモを開けませんでした";
+    els.memoViewer.textContent = page.error || "ページを開けませんでした";
     return;
   }
-  els.memoViewer.innerHTML = `<h3>${escapeHtml(memo.title)}</h3><pre>${escapeHtml(memo.body)}</pre>`;
+  const related = (label, items) =>
+    items?.length
+      ? `<h4>${label}</h4><ul class="related">${items
+          .map(
+            (item) =>
+              `<li><button type="button" class="ghost" data-related="${escapeAttr(item.title)}">${escapeHtml(item.title)}</button><span>${escapeHtml(item.excerpt || "")}</span></li>`,
+          )
+          .join("")}</ul>`
+      : "";
+  els.memoViewer.innerHTML = `<h3>${escapeHtml(page.title)}</h3><pre>${escapeHtml(page.body)}</pre>${related("1 hop", page.links1hop)}${related("2 hop", page.links2hop)}`;
+  els.memoViewer.querySelectorAll("button[data-related]").forEach((button) => {
+    button.addEventListener("click", () => openMaterial(button.dataset.related));
+  });
 }
 
 function applySuggestion(suggested) {
@@ -318,6 +332,7 @@ function restoreDraft() {
     selectedSources = saved.meta?.sources || [];
     selectedLinks = saved.meta?.links || [];
     destinationsTouched = true;
+    titleTouched = Boolean(saved.meta?.title);
   } catch {
     localStorage.removeItem(draftKey);
   }

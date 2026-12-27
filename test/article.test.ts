@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { parseArticle, suggestDestinations, zennSlug } from "../src/article.js";
 import { buildScrapboxPage, extractMarkdownFromScrapbox, markdownToScrapboxLines } from "../src/markdown-to-scrapbox.js";
-import { suggestRelated } from "../src/catalog.js";
+import { searchQueries, suggestFromLocalGraph, suggestRelated } from "../src/catalog.js";
 import { buildPostText } from "../src/destinations/x.js";
 import { publishMock } from "../src/mock.js";
 
@@ -95,6 +95,55 @@ test("記事ページの末尾に材料メモへのリンクを残す", () => {
   assert.ok(lines.includes(" [材料メモ]"));
   assert.ok(lines.includes(" [関連記事]"));
   assert.equal(lines.includes("材料メモの本文"), false);
+});
+
+test("Scrapbox 検索用の問いをタイトルとタグから作る", () => {
+  const queries = searchQueries({
+    title: "Kubernetes入門",
+    body: "Pod の再起動を見る",
+    tags: ["k8s"],
+  });
+  assert.ok(queries.includes("Kubernetes入門"));
+  assert.ok(queries.includes("k8s"));
+  assert.ok(queries.length >= 2);
+  assert.ok(queries.length <= 6);
+});
+
+test("ローカルでもリンクを 1 hop と 2 hop 辿って候補にする", () => {
+  const items = suggestFromLocalGraph(
+    { title: "新しい記事", body: "Kubernetes の入口", tags: ["k8s"] },
+    [
+      {
+        kind: "memo",
+        title: "Podのメモ",
+        tags: ["k8s"],
+        excerpt: "Pod の再起動",
+        usedIn: [],
+        links: ["クラスタ"],
+        updatedAt: "",
+      },
+      {
+        kind: "page",
+        title: "クラスタ",
+        tags: [],
+        excerpt: "ノードの集まり",
+        usedIn: [],
+        links: ["運用メモ"],
+        updatedAt: "",
+      },
+      {
+        kind: "memo",
+        title: "運用メモ",
+        tags: [],
+        excerpt: "夜中の再起動",
+        usedIn: [],
+        links: [],
+        updatedAt: "",
+      },
+    ],
+  );
+  assert.equal(items.some((item) => item.title === "クラスタ" && item.reason?.startsWith("1 hop")), true);
+  assert.equal(items.some((item) => item.title === "運用メモ" && item.reason?.startsWith("2 hop")), true);
 });
 
 test("関連候補は同じタグを優先する", () => {

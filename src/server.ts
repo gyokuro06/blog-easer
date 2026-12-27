@@ -7,7 +7,7 @@ import { config, scrapboxConfigured } from "./config.js";
 import { buildScrapboxPage } from "./markdown-to-scrapbox.js";
 import { renderMarkdown } from "./preview.js";
 import { integrationStatus, saveAndMaybeSyndicate } from "./publish.js";
-import { listCatalog, suggestRelated } from "./catalog.js";
+import { listCatalog, loadPageContext, suggestCandidates } from "./catalog.js";
 import { loadFromScrapbox, loadMemo, saveMemo } from "./scrapbox.js";
 import { readMockHtml } from "./mock.js";
 import { readLocalPageHtml } from "./store.js";
@@ -51,6 +51,7 @@ app.get("/api/status", (_req, res) => {
     scrapboxConfigured: scrapboxConfigured(),
     scrapboxProject: config.scrapbox.project || null,
     mock: !scrapboxConfigured(),
+    scrapboxDiscovery: scrapboxConfigured() ? "search+1hop+2hop" : "local",
     integrations: integrationStatus(),
     destinations: DESTINATIONS,
   });
@@ -122,8 +123,23 @@ app.post("/api/suggest", async (req, res) => {
     const title = typeof req.body?.title === "string" ? req.body.title : "";
     const body = typeof req.body?.body === "string" ? req.body.body : "";
     const tags = Array.isArray(req.body?.tags) ? req.body.tags.map(String) : [];
-    const items = await listCatalog();
-    res.json({ items: suggestRelated({ title, body, tags }, items) });
+    res.json({
+      source: scrapboxConfigured() ? "scrapbox" : "local",
+      items: await suggestCandidates({ title, body, tags }),
+    });
+  } catch (error) {
+    res.status(502).json({ error: error instanceof Error ? error.message : String(error) });
+  }
+});
+
+app.get("/api/context/:title", async (req, res) => {
+  try {
+    const context = await loadPageContext(req.params.title);
+    if (!context) {
+      res.status(404).json({ error: "ページが見つかりません" });
+      return;
+    }
+    res.json(context);
   } catch (error) {
     res.status(502).json({ error: error instanceof Error ? error.message : String(error) });
   }

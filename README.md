@@ -10,7 +10,8 @@ blog-easer: Edit Anywhere, Syndicate Everywhere, Relaxed
 
 - メモ画面で記事の材料を保存する
 - 記事画面の横で材料メモを開きながら Markdown を書く
-- 関連するメモや記事の候補を出し、選んだものだけリンクする
+- 関連するメモや記事の候補を、Scrapbox の検索と 1 hop / 2 hop から出し、選んだものだけリンクする
+- 候補を開くと本文に加えて関連ページも読める
 - 記事に使ったメモへ使用済みの印を付け、Scrapbox の記事ページ末尾に材料リンクを残す
 - Web 画面で Markdown を編集し、プレビューと Scrapbox 記法を確認する
 - 保存時は必ず Scrapbox にページを作る、または同じタイトルのページを更新する
@@ -98,7 +99,9 @@ kubectl apply -k k8s
 | Zenn | `GITHUB_TOKEN`, `ZENN_REPO`, `ZENN_BRANCH` |
 | X | `X_USER_ACCESS_TOKEN`、または OAuth 1.0a の4点 |
 
-Scrapbox への書き込みは Cosense の Personal Access Token と `page-edit-for-ai` API を使います。PAT は [ユーザー設定](https://scrapbox.io/settings/personal-access-tokens) から発行します。
+Scrapbox への書き込みは Cosense の Personal Access Token と `page-edit-for-ai` API を使います。PAT は [ユーザー設定](https://scrapbox.io/settings/personal-access-tokens) から発行します。`connect.sid` は使いません。
+
+関連候補は、Cosense の Agent Skill と同じ見方に寄せています。タイトルのベクトル検索、本文の全文検索、見つかったページの 1 hop / 2 hop を辿り、選んだページだけを `[タイトル]` でつなぎます。候補を開くと、本文だけでなく関連ページも表示します。認証情報が無いあいだは、ローカル保管のリンクを同じように辿ります。
 
 Zenn の記事投稿用公式 REST API は記事向けには使わず、連携済み GitHub リポジトリの `articles/` へ Markdown を置きます。
 

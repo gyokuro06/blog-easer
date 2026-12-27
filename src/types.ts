@@ -26,12 +26,28 @@ export type Memo = {
 };
 
 export type CatalogItem = {
-  kind: "memo" | "article";
+  kind: "memo" | "article" | "page";
+  reason?: string;
   title: string;
   tags: string[];
   excerpt: string;
   usedIn: string[];
   updatedAt: string;
+  links?: string[];
+};
+
+export type RelatedPage = {
+  title: string;
+  excerpt: string;
+};
+
+export type PageContext = {
+  title: string;
+  kind: "memo" | "article" | "page";
+  body: string;
+  url: string;
+  links1hop: RelatedPage[];
+  links2hop: RelatedPage[];
 };
 
 export type Article = {

@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>記事を書く | blog-easer</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <div class="app">
+      <main class="workspace">
+        <header class="page-head">
+          <div>
+            <p class="eyebrow">記事</p>
+            <h1>記事を書く</h1>
+          </div>
+          <div class="actions tight">
+            <a class="button" href="/?tab=article">一覧へ</a>
+            <button type="button" id="memoPeekBtn">関連を見る</button>
+            <a class="button primary" id="publishLink" href="/publish">投稿へ</a>
+          </div>
+        </header>
+        <section class="panel write-meta">
+          <label>
+            タイトル
+            <input id="title" type="text" maxlength="120" placeholder="記事のタイトル" />
+          </label>
+          <label>
+            タグ
+            <input id="tags" type="text" placeholder="kubernetes, scrapbox" />
+          </label>
+        </section>
+        <section class="article-layout">
+          <div class="pane">
+            <div class="pane-head">
+              <h2>Markdown</h2>
+            </div>
+            <textarea id="markdown" spellcheck="false" placeholder="本文を Markdown で書きます。"></textarea>
+          </div>
+          <div class="pane">
+            <div class="tabs">
+              <button type="button" class="tab active" data-tab="preview">プレビュー</button>
+              <button type="button" class="tab" data-tab="scrapbox">Scrapbox記法</button>
+            </div>
+            <article id="preview" class="preview"></article>
+            <pre id="scrapboxPreview" class="scrapbox hidden"></pre>
+          </div>
+        </section>
+        <p id="message" class="hint"></p>
+      </main>
+    </div>
+    <div class="peek-backdrop" id="peekBackdrop" hidden></div>
+    <aside class="peek" id="memoPeek" hidden aria-label="関連">
+      <div class="peek-head">
+        <strong id="peekTitle">関連</strong>
+        <button type="button" id="peekClose">閉じる</button>
+      </div>
+      <div id="peekList"></div>
+      <div id="peekDetail" hidden>
+        <button type="button" id="peekBack">関連へ戻る</button>
+        <div class="reader-actions" id="peekActions" hidden>
+          <p class="hint" id="peekContext"></p>
+          <div class="action-row">
+            <button type="button" id="peekSourceBtn">この記事の材料にする</button>
+            <button type="button" id="peekLinkBtn">この記事からリンクする</button>
+          </div>
+        </div>
+        <article id="peekViewer" class="memo-viewer"></article>
+      </div>
+    </aside>
+    <script src="/chrome.js" type="module"></script>
+    <script src="/editor.js" type="module"></script>
+    <script src="/peek.js" type="module"></script>
+  </body>
+</html>

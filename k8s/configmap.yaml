@@ -1,0 +1,14 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: blog-easer
+  namespace: blog-easer
+data:
+  PORT: "8080"
+  DATA_DIR: /data
+  SCRAPBOX_ORIGIN: https://scrapbox.io
+  SCRAPBOX_PROJECT: your-project
+  HATENA_BLOG_ID: example.hatenablog.com
+  ZENN_REPO: your-name/zenn-content
+  ZENN_BRANCH: main
+  X_LONG_POST: "false"

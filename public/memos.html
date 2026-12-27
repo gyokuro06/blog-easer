@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>メモを書く | blog-easer</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <div class="app">
+      <main class="workspace narrow">
+        <header class="page-head">
+          <div>
+            <p class="eyebrow">メモ</p>
+            <h1>メモを書く</h1>
+          </div>
+          <a class="button" href="/">一覧へ</a>
+        </header>
+        <section class="panel memo-editor">
+          <label>
+            タイトル
+            <input id="title" type="text" maxlength="120" placeholder="メモのタイトル" />
+          </label>
+          <label>
+            タグ
+            <input id="tags" type="text" placeholder="kubernetes, scrapbox" />
+          </label>
+          <label>
+            本文
+            <textarea id="body" placeholder="記事の材料になることを書きます。"></textarea>
+          </label>
+          <details class="panel-soft">
+            <summary>関連ページをリンクする</summary>
+            <p class="hint">選んだものだけリンクします。メモ本文は記事に入りません。</p>
+            <div id="candidates"></div>
+          </details>
+          <p class="hint" id="usedIn"></p>
+          <div class="actions">
+            <button type="button" id="saveBtn" class="primary">メモを保存</button>
+          </div>
+          <p id="message" class="hint"></p>
+        </section>
+      </main>
+    </div>
+    <script src="/chrome.js" type="module"></script>
+    <script src="/memos.js" type="module"></script>
+  </body>
+</html>

@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>投稿 | blog-easer</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <div class="app">
+      <main class="workspace narrow">
+        <header class="page-head">
+          <div>
+            <p class="eyebrow">投稿</p>
+            <h1>保存して配信する</h1>
+          </div>
+          <a class="button" id="backToArticle" href="/?tab=article">記事へ戻る</a>
+        </header>
+        <section class="panel publish-card" id="empty" hidden>
+          <p>投稿する記事がありません。</p>
+          <a class="button primary" href="/?tab=article">記事の一覧へ</a>
+        </section>
+        <section class="panel publish-card" id="form">
+          <h2 id="draftTitle"></h2>
+          <p class="hint" id="draftSummary"></p>
+          <p class="hint" id="stepLabel"></p>
+
+          <section class="wizard-step" data-step="dest">
+            <fieldset>
+              <legend>配信先（先に Scrapbox へ保存）</legend>
+              <label><input type="checkbox" id="dest-scrapbox" checked disabled /> Scrapbox</label>
+              <label><input type="checkbox" id="dest-hatena" /> はてなブログ</label>
+              <label><input type="checkbox" id="dest-zenn" /> Zenn</label>
+              <label><input type="checkbox" id="dest-qiita" /> Qiita</label>
+              <label><input type="checkbox" id="dest-x" /> X</label>
+            </fieldset>
+            <p class="hint" id="suggestion"></p>
+          </section>
+
+          <section class="wizard-step" data-step="zenn" hidden>
+            <h3>Zenn</h3>
+            <label>
+              slug
+              <input id="slug" type="text" placeholder="空なら自動生成" />
+            </label>
+            <p class="hint">Zenn の記事 URL に使う名前です。</p>
+            <label>
+              絵文字
+              <input id="emoji" type="text" maxlength="8" value="📝" />
+            </label>
+            <p class="hint">Zenn の記事一覧で、タイトルの横に出ます。</p>
+          </section>
+
+          <section class="wizard-step" data-step="x" hidden>
+            <h3>X</h3>
+            <label>
+              投稿テキスト
+              <input id="xText" type="text" maxlength="280" placeholder="空ならタイトルを使います" />
+            </label>
+          </section>
+
+          <section class="wizard-step" data-step="confirm" hidden>
+            <h3>確認</h3>
+            <ul id="confirmSummary" class="confirm-list"></ul>
+            <label class="inline">
+              <input type="checkbox" id="draft" checked />
+              下書きとして保存する
+            </label>
+            <p class="hint" id="draftHint"></p>
+          </section>
+
+          <div class="actions">
+            <button type="button" id="backBtn" hidden>戻る</button>
+            <button type="button" id="nextBtn" class="primary">次へ</button>
+            <button type="button" id="saveBtn" hidden>Scrapboxに保存</button>
+            <button type="button" id="publishBtn" class="primary" hidden>保存して配信</button>
+          </div>
+        </section>
+        <section class="panel results" id="results" hidden>
+          <h2>結果</h2>
+          <ul id="resultList"></ul>
+        </section>
+      </main>
+    </div>
+    <script src="/chrome.js" type="module"></script>
+    <script src="/publish.js" type="module"></script>
+  </body>
+</html>

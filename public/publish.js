@@ -1,4 +1,4 @@
-import { escapeAttr, escapeHtml, readDraft, writeDraft } from "./draft.js";
+import { currentDraftId, escapeAttr, escapeHtml, hasDraft, readDraft, writeDraft } from "./draft.js";
 
 const destIds = ["scrapbox", "hatena", "zenn", "qiita", "x"];
 const destLabels = {
@@ -30,17 +30,20 @@ const els = {
 };
 
 let destinationsTouched = false;
-let draft = readDraft();
+let draft = readDraft(currentDraftId());
 let stepIndex = 0;
 
 init();
 
 async function init() {
-  if (!draft.meta.title && !draft.markdown.trim()) {
+  const id = currentDraftId();
+  if (!hasDraft(id) || (!draft.meta.title && !draft.markdown.trim())) {
     els.empty.hidden = false;
     els.form.hidden = true;
     return;
   }
+  const back = document.getElementById("backToArticle");
+  if (back) back.href = `/articles?id=${encodeURIComponent(id)}`;
   fill();
   bind();
   await refreshSuggestion();
@@ -134,7 +137,6 @@ function selectedDestinations() {
 }
 
 function persist() {
-  draft = readDraft();
   draft.meta.slug = els.slug.value.trim();
   draft.meta.emoji = els.emoji.value.trim() || "📝";
   draft.meta.xText = els.xText.value.trim();
@@ -163,10 +165,9 @@ async function refreshSuggestion() {
 
 function payload() {
   persist();
-  const current = readDraft();
   return {
-    markdown: current.markdown,
-    meta: current.meta,
+    markdown: draft.markdown,
+    meta: draft.meta,
   };
 }
 
@@ -181,7 +182,6 @@ async function submit(syndicate) {
     });
     const data = await response.json();
     if (data.markdown) {
-      draft = readDraft();
       draft.markdown = data.markdown;
       if (data.meta) draft.meta = { ...draft.meta, ...data.meta };
       writeDraft(draft);

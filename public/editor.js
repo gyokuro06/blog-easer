@@ -1,4 +1,4 @@
-import { emptyDraft, readDraft, writeDraft } from "./draft.js";
+import { emptyDraft, findDraftByTitle, hasDraft, newDraftId, readDraft, writeDraft } from "./draft.js";
 
 const els = {
   title: document.getElementById("title"),
@@ -7,25 +7,24 @@ const els = {
   preview: document.getElementById("preview"),
   scrapboxPreview: document.getElementById("scrapboxPreview"),
   message: document.getElementById("message"),
+  publishLink: document.getElementById("publishLink"),
 };
 
 let previewTimer = 0;
-let draft = readDraft();
+let draft = emptyDraft();
 
 init();
 
 async function init() {
   bind();
   const params = new URLSearchParams(location.search);
-  const title = params.get("title");
-  if (params.get("new") === "1") {
-    const blank = emptyDraft();
-    writeDraft(blank);
-    fill(blank);
-    history.replaceState(null, "", "/articles");
-    window.dispatchEvent(new Event("blog-easer-draft"));
-  } else if (title) await loadArticle(title);
-  else fill(draft);
+  if (params.get("new") === "1") startNewDraft();
+  else if (params.get("id")) openDraft(params.get("id"));
+  else if (params.get("title")) await openSavedArticle(params.get("title"));
+  else {
+    location.replace("/?tab=article");
+    return;
+  }
   await refreshPreview();
 }
 
@@ -44,6 +43,34 @@ function bind() {
   });
 }
 
+function startNewDraft() {
+  draft = { ...emptyDraft(), id: newDraftId() };
+  writeDraft(draft);
+  fill(draft);
+  rememberDraft(draft.id);
+}
+
+function openDraft(id) {
+  if (!hasDraft(id)) {
+    location.replace("/?tab=article");
+    return;
+  }
+  draft = readDraft(id);
+  fill(draft);
+  rememberDraft(id);
+}
+
+async function openSavedArticle(title) {
+  const local = findDraftByTitle(title);
+  if (local) {
+    draft = local;
+    fill(draft);
+    rememberDraft(draft.id);
+    return;
+  }
+  await loadArticle(title);
+}
+
 function fill(saved) {
   draft = saved;
   els.title.value = saved.meta.title || "";
@@ -52,12 +79,23 @@ function fill(saved) {
 }
 
 function persist() {
-  draft = readDraft();
+  const stored = readDraft(draft.id);
   draft.markdown = els.markdown.value;
-  draft.meta.title = els.title.value.trim();
-  draft.meta.tags = els.tags.value.split(",").map((item) => item.trim()).filter(Boolean);
+  draft.meta = {
+    ...stored.meta,
+    ...draft.meta,
+    title: els.title.value.trim(),
+    tags: els.tags.value.split(",").map((item) => item.trim()).filter(Boolean),
+    sources: stored.meta.sources || [],
+    links: stored.meta.links || [],
+  };
   writeDraft(draft);
   window.dispatchEvent(new Event("blog-easer-draft"));
+}
+
+function rememberDraft(id) {
+  history.replaceState(null, "", `/articles?id=${encodeURIComponent(id)}`);
+  if (els.publishLink) els.publishLink.href = `/publish?id=${encodeURIComponent(id)}`;
 }
 
 function schedulePreview() {
@@ -86,11 +124,10 @@ async function refreshPreview() {
 }
 
 function payload() {
-  const current = readDraft();
   return {
     markdown: currentMarkdown(),
     meta: {
-      ...current.meta,
+      ...draft.meta,
       title: els.title.value.trim(),
       tags: els.tags.value.split(",").map((item) => item.trim()).filter(Boolean),
     },
@@ -117,11 +154,11 @@ async function loadArticle(title) {
     body: JSON.stringify({ markdown: data.markdown }),
   });
   const parsed = await preview.json();
-  const next = readDraft();
-  next.markdown = data.markdown;
+  const next = { ...emptyDraft(), id: newDraftId(), markdown: data.markdown };
   if (parsed.meta) next.meta = { ...next.meta, ...parsed.meta };
   writeDraft(next);
   fill(next);
+  rememberDraft(next.id);
 }
 
 function switchTab(name) {

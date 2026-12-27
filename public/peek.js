@@ -1,4 +1,4 @@
-import { escapeAttr, escapeHtml, readDraft, writeDraft } from "./draft.js";
+import { currentDraftId, escapeAttr, escapeHtml, readDraft, writeDraft } from "./draft.js";
 
 const openBtn = document.getElementById("memoPeekBtn");
 const closeBtn = document.getElementById("peekClose");
@@ -29,7 +29,7 @@ document.addEventListener("keydown", (event) => {
 });
 
 async function openPeek() {
-  const draft = readDraft();
+  const draft = currentDraft();
   const [catalogResponse, suggestResponse] = await Promise.all([
     fetch("/api/catalog"),
     fetch("/api/suggest", {
@@ -68,7 +68,7 @@ function showList() {
   titleEl.textContent = "関連";
   list.hidden = false;
   detail.hidden = true;
-  const draft = readDraft();
+  const draft = currentDraft();
   const current = draft.meta.title || "";
   const linked = new Set(draft.meta.links || []);
   const articles = catalog.filter((item) => item.kind === "article" && item.title !== current);
@@ -96,7 +96,7 @@ function section(heading, items, empty) {
 }
 
 function row(item) {
-  const draft = readDraft();
+  const draft = currentDraft();
   const marks = [
     item.kind === "memo" && draft.meta.sources?.includes(item.title) ? "材料" : "",
     draft.meta.links?.includes(item.title) ? "リンク" : "",
@@ -131,12 +131,12 @@ async function openPage(title) {
     return;
   }
   titleEl.textContent = page.title;
-  const draft = readDraft();
-  actions.hidden = !draft.meta.title;
+  const draft = currentDraft();
+  actions.hidden = !draft.id;
   peekContext.textContent = draft.meta.title
     ? page.kind === "article"
-      ? `いま書いている記事「${draft.meta.title}」との関係です。記事本文は入れません。リンクすると Scrapbox の記事ページで関連ページとしてつなぎます。`
-      : `いま書いている記事「${draft.meta.title}」との関係です。メモ本文は記事に入りません。材料にすると Scrapbox の記事末尾にリンクが残ります。リンクは、材料とは別に関連ページとしてつなぎます。`
+      ? `この記事「${draft.meta.title}」との関係です。記事本文は入れません。リンクすると Scrapbox の記事ページで関連ページとしてつなぎます。`
+      : `この記事「${draft.meta.title}」との関係です。メモ本文は記事に入りません。材料にすると Scrapbox の記事末尾にリンクが残ります。リンクは、材料とは別に関連ページとしてつなぎます。`
     : "";
   sourceBtn.hidden = page.kind !== "memo";
   sourceBtn.textContent = draft.meta.sources?.includes(title) ? "この記事の材料から外す" : "この記事の材料にする";
@@ -157,9 +157,14 @@ function related(label, pages) {
     .join("")}</ul>`;
 }
 
+function currentDraft() {
+  return readDraft(currentDraftId());
+}
+
 function toggle(key) {
   if (!openTitle) return;
-  const draft = readDraft();
+  const draft = currentDraft();
+  if (!draft.id) return;
   const set = new Set(draft.meta[key] || []);
   if (set.has(openTitle)) set.delete(openTitle);
   else set.add(openTitle);

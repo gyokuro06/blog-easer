@@ -18,7 +18,7 @@ blog-easer: Edit Anywhere, Syndicate Everywhere, Relaxed
 - 記事に使ったメモへ使用済みの印を付け、Scrapbox の記事ページ末尾に材料リンクを残す
 - Web 画面で Markdown を編集し、プレビューと Scrapbox 記法を確認する
 - 保存時は必ず Scrapbox にページを作る、または同じタイトルのページを更新する
-- 本文の傾向から配信先を提案し、チェックを直してから配信する
+- 本文の傾向から配信先を提案し、先に配信先を選んでから、その媒体に必要な項目だけを順に入力する
 - はてなブログは AtomPub、Qiita は公式 API、Zenn は GitHub 連携リポジトリへの push、X は API v2 で投稿する
 - 認証情報が無い配信先はモック投稿としてローカルに記録し、画面から結果を開ける
 

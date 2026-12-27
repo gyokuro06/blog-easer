@@ -111,6 +111,10 @@ fieldset label, .inline, #candidates label {
 .plain-list a, .plain-list button { justify-self: start; }
 .plain-list span { color: var(--muted); font-size: 12px; }
 .memo-editor, .publish-card { display: grid; gap: 14px; }
+.wizard-step { display: grid; gap: 10px; }
+.wizard-step h3 { font-size: 16px; }
+.confirm-list { margin: 0; padding-left: 18px; line-height: 1.7; }
+.results a { color: var(--ink); }
 .memo-editor textarea { min-height: 280px; }
 .panel-soft { border-top: 1px solid var(--line); padding-top: 12px; }
 .panel-soft summary { cursor: pointer; }
@@ -189,7 +193,7 @@ textarea#markdown {
 }
 .tab { background: transparent; color: var(--muted); }
 .tab.active { background: #efe4d2; color: var(--ink); }
-.actions { display: flex; gap: 10px; justify-content: flex-end; margin: 16px 0 0; }
+.actions { display: flex; flex-wrap: wrap; gap: 10px; justify-content: flex-end; margin: 16px 0 0; }
 .actions.tight { margin: 0; }
 button.primary, .button.primary { background: var(--accent); color: var(--accent-ink); }
 button.ghost, .plain-list button.ghost {

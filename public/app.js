@@ -64,6 +64,10 @@ async function refreshStatus() {
   const missing = Object.entries(status.integrations)
     .filter(([, ready]) => !ready)
     .map(([name]) => name);
+  if (status.mock) {
+    els.status.textContent = "モック動作中（認証情報なしで保存と配信を確認できます）";
+    return;
+  }
   const hub = status.scrapboxConfigured
     ? `Scrapbox: ${status.scrapboxProject}`
     : "Scrapbox未設定（ローカル保管）";

@@ -1,10 +1,11 @@
 import { config, destinationConfigured } from "../config.js";
 import { basicAuth, requestText, xmlEscape } from "../http.js";
+import { publishMock } from "../mock.js";
 import type { Article, DestinationResult } from "../types.js";
 
 export async function publishHatena(article: Article): Promise<DestinationResult> {
   if (!destinationConfigured("hatena")) {
-    return skip("はてなブログの認証情報が未設定です");
+    return publishMock("hatena", article);
   }
   if (!article.meta.destinations.includes("hatena")) {
     return skip("配信先に選ばれていません");

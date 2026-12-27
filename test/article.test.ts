@@ -3,6 +3,7 @@ import test from "node:test";
 import { parseArticle, suggestDestinations, zennSlug } from "../src/article.js";
 import { extractMarkdownFromScrapbox, markdownToScrapboxLines } from "../src/markdown-to-scrapbox.js";
 import { buildPostText } from "../src/destinations/x.js";
+import { publishMock } from "../src/mock.js";
 
 test("front matter から配信先を読む", () => {
   const article = parseArticle(`---
@@ -63,6 +64,19 @@ test("保存用 front matter は絵文字をそのまま書く", () => {
   const article = parseArticle("# hi\n\nhello", { title: "hi", emoji: "📝", destinations: ["scrapbox"] });
   assert.match(article.markdown, /emoji: 📝/);
   assert.doesNotMatch(article.markdown, /\\U0001F4DD/);
+});
+
+test("認証情報が無い配信先はモック投稿になる", async () => {
+  const article = parseArticle("# モック確認\n\nKubernetes のメモ", {
+    title: "モック確認",
+    destinations: ["scrapbox", "qiita"],
+    draft: true,
+  });
+  const result = await publishMock("qiita", article);
+  assert.equal(result.ok, true);
+  assert.equal(result.skipped, undefined);
+  assert.match(result.url ?? "", /^\/mock\/qiita\//);
+  assert.match(result.message, /モック/);
 });
 
 test("X 投稿文はタイトルを使う", () => {

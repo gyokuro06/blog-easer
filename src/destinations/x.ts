@@ -1,6 +1,7 @@
 import { createHmac, randomBytes } from "node:crypto";
 import { config, destinationConfigured } from "../config.js";
 import { requestJson } from "../http.js";
+import { publishMock } from "../mock.js";
 import type { Article, DestinationResult } from "../types.js";
 
 type TweetResponse = {
@@ -9,7 +10,7 @@ type TweetResponse = {
 
 export async function publishX(article: Article): Promise<DestinationResult> {
   if (!destinationConfigured("x")) {
-    return skip("X の認証情報が未設定です");
+    return publishMock("x", article);
   }
   if (!article.meta.destinations.includes("x")) {
     return skip("配信先に選ばれていません");

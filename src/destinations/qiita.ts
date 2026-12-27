@@ -1,5 +1,6 @@
 import { config, destinationConfigured } from "../config.js";
 import { requestJson } from "../http.js";
+import { publishMock } from "../mock.js";
 import type { Article, DestinationResult } from "../types.js";
 
 type QiitaItem = {
@@ -9,7 +10,7 @@ type QiitaItem = {
 
 export async function publishQiita(article: Article): Promise<DestinationResult> {
   if (!destinationConfigured("qiita")) {
-    return skip("Qiitaのトークンが未設定です");
+    return publishMock("qiita", article);
   }
   if (!article.meta.destinations.includes("qiita")) {
     return skip("配信先に選ばれていません");

@@ -8,6 +8,7 @@ import { markdownToScrapboxLines } from "./markdown-to-scrapbox.js";
 import { renderMarkdown } from "./preview.js";
 import { integrationStatus, saveAndMaybeSyndicate } from "./publish.js";
 import { loadFromScrapbox } from "./scrapbox.js";
+import { readMockHtml } from "./mock.js";
 import { readLocalPageHtml } from "./store.js";
 import { DESTINATIONS, type ArticleMeta, type Destination } from "./types.js";
 
@@ -48,6 +49,7 @@ app.get("/api/status", (_req, res) => {
     authRequired: authRequired(),
     scrapboxConfigured: scrapboxConfigured(),
     scrapboxProject: config.scrapbox.project || null,
+    mock: !scrapboxConfigured(),
     integrations: integrationStatus(),
     destinations: DESTINATIONS,
   });
@@ -108,6 +110,15 @@ app.get("/api/pages/:title", async (req, res) => {
   } catch (error) {
     res.status(502).json({ error: error instanceof Error ? error.message : String(error) });
   }
+});
+
+app.get("/mock/:destination/:title", async (req, res) => {
+  const html = await readMockHtml(req.params.destination, req.params.title);
+  if (!html) {
+    res.status(404).send("not found");
+    return;
+  }
+  res.type("html").send(html);
 });
 
 app.get("/local/scrapbox/:title", async (req, res) => {

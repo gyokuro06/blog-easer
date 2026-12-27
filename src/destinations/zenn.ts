@@ -2,6 +2,7 @@ import { Buffer } from "node:buffer";
 import { zennSlug } from "../article.js";
 import { config, destinationConfigured } from "../config.js";
 import { requestJson, requestText } from "../http.js";
+import { publishMock } from "../mock.js";
 import type { Article, DestinationResult } from "../types.js";
 
 type GithubFile = {
@@ -12,7 +13,7 @@ type GithubFile = {
 
 export async function publishZenn(article: Article): Promise<DestinationResult> {
   if (!destinationConfigured("zenn")) {
-    return skip("Zenn用の GitHub 設定が未設定です");
+    return publishMock("zenn", article);
   }
   if (!article.meta.destinations.includes("zenn")) {
     return skip("配信先に選ばれていません");

@@ -12,7 +12,7 @@ blog-easer: Edit Anywhere, Syndicate Everywhere, Relaxed
 - 保存時は必ず Scrapbox にページを作る、または同じタイトルのページを更新する
 - 本文の傾向から配信先を提案し、チェックを直してから配信する
 - はてなブログは AtomPub、Qiita は公式 API、Zenn は GitHub 連携リポジトリへの push、X は API v2 で投稿する
-- 認証情報が無い配信先はスキップし、Scrapbox の認証情報が無いときはローカル保管に保存する
+- 認証情報が無い配信先はモック投稿としてローカルに記録し、画面から結果を開ける
 
 ## 記事の書き方
 

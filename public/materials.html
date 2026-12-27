@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>材料メモ | blog-easer</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <button type="button" class="menu-btn" id="menuBtn">メニュー</button>
+    <div class="app">
+      <aside class="side" id="side"></aside>
+      <main class="workspace">
+        <header class="page-head">
+          <div>
+            <p class="eyebrow">材料</p>
+            <h1>材料メモを見る</h1>
+          </div>
+          <a class="button" href="/articles">記事へ戻る</a>
+        </header>
+        <p class="hint" id="draftNote">記事を書きながら、ここで材料を読みます。メモ本文は記事に入りません。</p>
+        <section class="materials-layout">
+          <section class="panel">
+            <div class="tabs">
+              <button type="button" class="tab active" data-kind="memo">メモ</button>
+              <button type="button" class="tab" data-kind="article">記事</button>
+            </div>
+            <ul id="itemList" class="plain-list"></ul>
+          </section>
+          <section class="panel reader">
+            <div class="reader-actions" id="readerActions" hidden>
+              <button type="button" id="sourceBtn">この記事の材料にする</button>
+              <button type="button" id="linkBtn">リンクする</button>
+            </div>
+            <article id="viewer" class="memo-viewer">左の一覧から開いてください。</article>
+          </section>
+        </section>
+      </main>
+    </div>
+    <script src="/chrome.js" type="module"></script>
+    <script src="/materials.js" type="module"></script>
+  </body>
+</html>

@@ -1,10 +1,10 @@
+import { escapeAttr, escapeHtml } from "./draft.js";
+
 const els = {
-  status: document.getElementById("status"),
   title: document.getElementById("title"),
   tags: document.getElementById("tags"),
   body: document.getElementById("body"),
   candidates: document.getElementById("candidates"),
-  memoList: document.getElementById("memoList"),
   usedIn: document.getElementById("usedIn"),
   saveBtn: document.getElementById("saveBtn"),
   message: document.getElementById("message"),
@@ -17,8 +17,8 @@ init();
 
 async function init() {
   bind();
-  await refreshStatus();
-  await refreshList();
+  const title = new URLSearchParams(location.search).get("title");
+  if (title) await loadMemo(title);
 }
 
 function bind() {
@@ -26,35 +26,6 @@ function bind() {
     document.getElementById(id).addEventListener("input", scheduleSuggest);
   }
   els.saveBtn.addEventListener("click", saveMemo);
-}
-
-async function refreshStatus() {
-  const response = await fetch("/api/status");
-  if (response.status === 401) {
-    location.href = "/login";
-    return;
-  }
-  const status = await response.json();
-  els.status.textContent = status.mock
-    ? "モック動作中（メモもローカルの Scrapbox 代替に保存します）"
-    : `Scrapbox: ${status.scrapboxProject}（検索と 1 hop / 2 hop）`;
-}
-
-async function refreshList() {
-  const response = await fetch("/api/catalog");
-  const data = await response.json();
-  const memos = (data.items || []).filter((item) => item.kind === "memo");
-  els.memoList.innerHTML = memos.length
-    ? memos
-        .map((memo) => {
-          const used = memo.usedIn?.length ? `使った記事: ${memo.usedIn.join(", ")}` : "まだ記事に使っていません";
-          return `<li><button type="button" class="ghost" data-title="${escapeAttr(memo.title)}">${escapeHtml(memo.title)}</button><span>${escapeHtml(used)}</span></li>`;
-        })
-        .join("")
-    : "<li>まだメモはありません。</li>";
-  els.memoList.querySelectorAll("button[data-title]").forEach((button) => {
-    button.addEventListener("click", () => loadMemo(button.dataset.title));
-  });
 }
 
 function scheduleSuggest() {
@@ -65,6 +36,10 @@ function scheduleSuggest() {
 }
 
 async function refreshCandidates() {
+  if (!els.title.value.trim() && !els.body.value.trim()) {
+    els.candidates.innerHTML = "<p class=\"hint\">書き始めると候補が出ます。</p>";
+    return;
+  }
   const response = await fetch("/api/suggest", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
@@ -84,11 +59,10 @@ function renderCandidates(items) {
         .map((item) => {
           const checked = selectedLinks.includes(item.title) ? "checked" : "";
           const kind = item.kind === "memo" ? "メモ" : item.kind === "article" ? "記事" : "ページ";
-          const reason = item.reason ? ` <span>${escapeHtml(item.reason)}</span>` : "";
-          return `<label><input type="checkbox" data-title="${escapeAttr(item.title)}" ${checked} /> <span>${escapeHtml(item.title)}</span> <span>${kind}</span>${reason}</label>`;
+          return `<label><input type="checkbox" data-title="${escapeAttr(item.title)}" ${checked} /> <span>${escapeHtml(item.title)}</span> <span>${kind}</span></label>`;
         })
         .join("")
-    : "<p class=\"hint\">近いメモや記事はまだありません。</p>";
+    : "<p class=\"hint\">近いページはまだありません。</p>";
   els.candidates.querySelectorAll("input[type=checkbox]").forEach((input) => {
     input.addEventListener("change", () => {
       const title = input.dataset.title;
@@ -115,7 +89,6 @@ async function saveMemo() {
     if (!response.ok) throw new Error(data.error || data.result?.message || "保存に失敗しました");
     showMessage(data.result?.message || "保存しました");
     if (data.memo) fillMemo(data.memo);
-    await refreshList();
   } catch (error) {
     showMessage(error.message || String(error));
   } finally {
@@ -150,16 +123,4 @@ function splitTags(value) {
 
 function showMessage(message) {
   els.message.textContent = message.message || message;
-}
-
-function escapeHtml(value) {
-  return String(value)
-    .replaceAll("&", "&amp;")
-    .replaceAll("<", "&lt;")
-    .replaceAll(">", "&gt;")
-    .replaceAll('"', "&quot;");
-}
-
-function escapeAttr(value) {
-  return escapeHtml(value);
 }

@@ -3,53 +3,48 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>メモ | blog-easer</title>
+    <title>メモを書く | blog-easer</title>
     <link rel="stylesheet" href="/styles.css" />
   </head>
   <body>
-    <header class="top">
-      <div>
-        <p class="eyebrow">材料を残して、記事につなぐ</p>
-        <h1>blog-easer</h1>
-        <nav class="nav">
-          <a href="/memos" class="active">メモ</a>
-          <a href="/articles">記事</a>
-        </nav>
-      </div>
-      <div class="status" id="status">接続を確認しています…</div>
-    </header>
-
-    <main class="memo-layout">
-      <aside class="panel memo-list">
-        <h2>保存したメモ</h2>
-        <ul id="memoList"></ul>
-      </aside>
-
-      <section class="panel memo-editor">
-        <label>
-          タイトル
-          <input id="title" type="text" maxlength="120" placeholder="メモのタイトル" />
-        </label>
-        <label>
-          タグ
-          <input id="tags" type="text" placeholder="kubernetes, scrapbox" />
-        </label>
-        <label>
-          本文
-          <textarea id="body" placeholder="記事の材料になるメモを書きます。"></textarea>
-        </label>
-        <div class="candidates">
-          <h2>関連の候補</h2>
-          <p class="hint">Scrapbox の検索と関連ページから候補を出します。選んだものだけリンクします。</p>
-          <div id="candidates"></div>
-        </div>
-        <p class="hint" id="usedIn"></p>
-        <div class="actions">
-          <button type="button" id="saveBtn" class="primary">メモを保存</button>
-        </div>
-        <p id="message" class="hint"></p>
-      </section>
-    </main>
+    <button type="button" class="menu-btn" id="menuBtn">メニュー</button>
+    <div class="app">
+      <aside class="side" id="side"></aside>
+      <main class="workspace narrow">
+        <header class="page-head">
+          <div>
+            <p class="eyebrow">メモ</p>
+            <h1>メモを書く</h1>
+          </div>
+          <a class="button" href="/">一覧へ</a>
+        </header>
+        <section class="panel memo-editor">
+          <label>
+            タイトル
+            <input id="title" type="text" maxlength="120" placeholder="メモのタイトル" />
+          </label>
+          <label>
+            タグ
+            <input id="tags" type="text" placeholder="kubernetes, scrapbox" />
+          </label>
+          <label>
+            本文
+            <textarea id="body" placeholder="記事の材料になることを書きます。"></textarea>
+          </label>
+          <details class="panel-soft">
+            <summary>関連ページをリンクする</summary>
+            <p class="hint">選んだものだけリンクします。メモ本文は記事に入りません。</p>
+            <div id="candidates"></div>
+          </details>
+          <p class="hint" id="usedIn"></p>
+          <div class="actions">
+            <button type="button" id="saveBtn" class="primary">メモを保存</button>
+          </div>
+          <p id="message" class="hint"></p>
+        </section>
+      </main>
+    </div>
+    <script src="/chrome.js" type="module"></script>
     <script src="/memos.js" type="module"></script>
   </body>
 </html>

@@ -2,10 +2,38 @@
 <html lang="ja">
   <head>
     <meta charset="utf-8" />
-    <meta http-equiv="refresh" content="0; url=/memos" />
-    <title>blog-easer</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>一覧 | blog-easer</title>
+    <link rel="stylesheet" href="/styles.css" />
   </head>
   <body>
-    <p><a href="/memos">メモ画面へ</a></p>
+    <button type="button" class="menu-btn" id="menuBtn">メニュー</button>
+    <div class="app">
+      <aside class="side" id="side"></aside>
+      <main class="workspace">
+        <header class="page-head">
+          <div>
+            <p class="eyebrow">一覧</p>
+            <h1>メモと記事</h1>
+          </div>
+          <div class="actions tight">
+            <a class="button" href="/memos">メモを書く</a>
+            <a class="button primary" href="/articles">記事を書く</a>
+          </div>
+        </header>
+        <section class="split-list">
+          <section class="panel">
+            <h2>メモ</h2>
+            <ul id="memoList" class="plain-list"></ul>
+          </section>
+          <section class="panel">
+            <h2>記事</h2>
+            <ul id="articleList" class="plain-list"></ul>
+          </section>
+        </section>
+      </main>
+    </div>
+    <script src="/chrome.js" type="module"></script>
+    <script src="/list.js" type="module"></script>
   </body>
 </html>

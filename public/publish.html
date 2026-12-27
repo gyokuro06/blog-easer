@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>投稿 | blog-easer</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <button type="button" class="menu-btn" id="menuBtn">メニュー</button>
+    <div class="app">
+      <aside class="side" id="side"></aside>
+      <main class="workspace narrow">
+        <header class="page-head">
+          <div>
+            <p class="eyebrow">投稿</p>
+            <h1>保存して配信する</h1>
+          </div>
+          <a class="button" href="/articles">記事へ戻る</a>
+        </header>
+        <section class="panel publish-card" id="empty" hidden>
+          <p>投稿する記事がありません。</p>
+          <a class="button primary" href="/articles">記事を書く</a>
+        </section>
+        <section class="panel publish-card" id="form">
+          <h2 id="draftTitle"></h2>
+          <p class="hint" id="draftSummary"></p>
+          <label>
+            Zenn slug
+            <input id="slug" type="text" placeholder="空なら自動生成" />
+          </label>
+          <label>
+            絵文字
+            <input id="emoji" type="text" maxlength="8" value="📝" />
+          </label>
+          <fieldset>
+            <legend>配信先（先に Scrapbox へ保存）</legend>
+            <label><input type="checkbox" id="dest-scrapbox" checked disabled /> Scrapbox</label>
+            <label><input type="checkbox" id="dest-hatena" /> はてなブログ</label>
+            <label><input type="checkbox" id="dest-zenn" /> Zenn</label>
+            <label><input type="checkbox" id="dest-qiita" /> Qiita</label>
+            <label><input type="checkbox" id="dest-x" /> X</label>
+          </fieldset>
+          <label class="inline">
+            <input type="checkbox" id="draft" checked />
+            下書きとして保存する（X は投稿しない）
+          </label>
+          <label>
+            X 用テキスト
+            <input id="xText" type="text" maxlength="280" placeholder="空ならタイトルを使います" />
+          </label>
+          <p class="hint" id="suggestion"></p>
+          <div class="actions">
+            <button type="button" id="saveBtn">Scrapboxに保存</button>
+            <button type="button" id="publishBtn" class="primary">保存して配信</button>
+          </div>
+        </section>
+        <section class="panel results" id="results" hidden>
+          <h2>結果</h2>
+          <ul id="resultList"></ul>
+        </section>
+      </main>
+    </div>
+    <script src="/chrome.js" type="module"></script>
+    <script src="/publish.js" type="module"></script>
+  </body>
+</html>

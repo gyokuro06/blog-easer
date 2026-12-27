@@ -218,12 +218,24 @@ app.get("/local/memos/:title", async (req, res) => {
   res.type("html").send(html);
 });
 
-app.get(["/", "/memos"], (_req, res) => {
+app.get("/", (_req, res) => {
+  res.sendFile(path.join(publicDir, "index.html"));
+});
+
+app.get("/memos", (_req, res) => {
   res.sendFile(path.join(publicDir, "memos.html"));
 });
 
 app.get("/articles", (_req, res) => {
   res.sendFile(path.join(publicDir, "articles.html"));
+});
+
+app.get("/materials", (_req, res) => {
+  res.sendFile(path.join(publicDir, "materials.html"));
+});
+
+app.get("/publish", (_req, res) => {
+  res.sendFile(path.join(publicDir, "publish.html"));
 });
 
 app.get("*", (_req, res) => {

@@ -203,6 +203,34 @@ button.ghost, .plain-list button.ghost {
 .skip { color: var(--muted); }
 .ng, .error { color: var(--warn); }
 .results a { overflow-wrap: anywhere; word-break: break-all; }
+.peek-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(29, 36, 48, 0.28);
+  z-index: 6;
+}
+.peek {
+  position: fixed;
+  top: 0;
+  right: 0;
+  width: min(420px, 100vw);
+  height: 100vh;
+  z-index: 7;
+  background: #fffaf3;
+  border-left: 1px solid var(--line);
+  box-shadow: var(--shadow);
+  padding: 18px;
+  overflow: auto;
+}
+.peek-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+.peek .plain-list button.ghost { text-align: left; }
+body.peek-open { overflow: hidden; }
 .login-body { min-height: 100vh; display: grid; place-items: center; }
 .login { width: min(420px, calc(100% - 32px)); padding: 24px; display: grid; gap: 12px; }
 

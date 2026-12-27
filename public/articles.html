@@ -17,7 +17,7 @@
             <h1>記事を書く</h1>
           </div>
           <div class="actions tight">
-            <a class="button" href="/">一覧でメモを見る</a>
+            <button type="button" id="memoPeekBtn">メモを見る</button>
             <a class="button primary" href="/publish">投稿へ</a>
           </div>
         </header>
@@ -50,7 +50,24 @@
         <p id="message" class="hint"></p>
       </main>
     </div>
+    <div class="peek-backdrop" id="peekBackdrop" hidden></div>
+    <aside class="peek" id="memoPeek" hidden aria-label="メモ">
+      <div class="peek-head">
+        <strong id="peekTitle">メモ</strong>
+        <button type="button" id="peekClose">閉じる</button>
+      </div>
+      <ul id="peekList" class="plain-list"></ul>
+      <div id="peekDetail" hidden>
+        <button type="button" id="peekBack">メモ一覧へ</button>
+        <div class="reader-actions" id="peekActions" hidden>
+          <button type="button" id="peekSourceBtn">この記事の材料にする</button>
+          <button type="button" id="peekLinkBtn">リンクする</button>
+        </div>
+        <article id="peekViewer" class="memo-viewer"></article>
+      </div>
+    </aside>
     <script src="/chrome.js" type="module"></script>
     <script src="/editor.js" type="module"></script>
+    <script src="/peek.js" type="module"></script>
   </body>
 </html>

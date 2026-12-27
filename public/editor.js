@@ -29,8 +29,11 @@ function bind() {
       schedulePreview();
     });
   }
-  document.querySelectorAll(".tab").forEach((tab) => {
+  document.querySelectorAll(".pane .tab").forEach((tab) => {
     tab.addEventListener("click", () => switchTab(tab.dataset.tab));
+  });
+  window.addEventListener("blog-easer-materials", () => {
+    refreshPreview().catch(showError);
   });
 }
 
@@ -115,7 +118,7 @@ async function loadArticle(title) {
 }
 
 function switchTab(name) {
-  document.querySelectorAll(".tab").forEach((tab) => tab.classList.toggle("active", tab.dataset.tab === name));
+  document.querySelectorAll(".pane .tab").forEach((tab) => tab.classList.toggle("active", tab.dataset.tab === name));
   els.preview.classList.toggle("hidden", name !== "preview");
   els.scrapboxPreview.classList.toggle("hidden", name !== "scrapbox");
 }
